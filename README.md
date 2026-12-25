@@ -1,249 +1,123 @@
 # NSE Liquidity Radar
 
-![tests](https://github.com/alvenyuka/nse-liquidity-radar/actions/workflows/test.yml/badge.svg)
+A data pipeline and early-warning model that flags Nairobi Securities Exchange shares likely to stop trading in the next five sessions, built on real daily prices for 68 listed companies from 2013 to October 2024.
 
-A reproducible data pipeline on 68 Nairobi Securities Exchange equities, 2013 to October
-2024, real daily price and volume data: which stocks are sliding into a thin-trading
-regime over the next 5 sessions, and does a model actually beat a simple rule at
-predicting it?
+[![tests](https://github.com/alvenyuka/nse-liquidity-radar/actions/workflows/test.yml/badge.svg)](https://github.com/alvenyuka/nse-liquidity-radar/actions/workflows/test.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Results page: `site/index.html`, built from `outputs/results.json` by `site/build_page.py`.
-Not yet deployed to a live URL: that needs a separate go-ahead, see `site/vercel.json`.
+![Line chart of PR-AUC by test year, 2016 to 2024, on stocks that traded every day of the last week: both models sit above the simple rule and far above the persistence guess in every year](figures/walkforward_chart.png)
 
 ## What this project does
 
-An investment desk holding an NSE position asks one practical question before it needs
-to exit: can this be sold without moving the market? This project builds the early-warning
-signal for that question end to end, from raw public price files to a tested SQL warehouse
-to a model, and reports the honest answer rather than the flattering one.
+Many shares on the NSE trade only now and then. A fund holding one of them has to know, before it needs to sell, whether there will be buyers at all. A share that goes days without a single trade can trap a position, and a forced sale into a thin market moves the price against the seller.
 
-It is built the way this portfolio's other data-engineering project
-([kenya-aid-flows](https://github.com/alvenyuka/kenya-aid-flows)) is built: one folder per
-stage, small scripts, plain loops, real tests, a page that reads only from the pipeline's
-own output file. No dbt, no Airflow, no cloud warehouse: DuckDB and plain numbered SQL
-files (with window sizes and thresholds substituted in from `settings.py`, see
-`sql/template.py`) show the same SQL/data-engineering skill with nothing extra to maintain.
+My goal was to build the warning end to end, from the raw public price files to a checked SQL database to a model, and use it to answer four questions. A share counts as **illiquid ahead** on a given day if at least one of its next 5 trading sessions has no trade at all. Each answer below points to the step in "How I built it" that produces it.
 
-## Results
+The data is a public archive of NSE daily prices and volumes compiled at the University of Nairobi: 68 companies, January 2013 to October 2024. Details are in "Data". The whole build, outputs included, is in the notebook: [open it in nbviewer](https://nbviewer.org/github/alvenyuka/nse-liquidity-radar/blob/master/NSE_Liquidity_Radar.ipynb).
 
-The honest headline needs two populations, not one. Most of a session being "illiquid" is
-a stock that was **already** illiquid staying that way. A naive persistence guess
-("today's regime is tomorrow's") gets 0.72 PR-AUC for free on the full population. The real
-question is the harder one: among stocks that are **not** currently illiquid, which ones
-turn within 5 sessions?
+## The questions and what I found
 
-| Method | PR-AUC, full population | PR-AUC, transition population (not already illiquid) |
-|---|---|---|
-| Persistence (trailing 5 sessions) | 0.721 | 0.116 *(cannot flag anything by definition)* |
-| Rule: ranked by `zeros_share_20d` alone | 0.898 | 0.517 |
-| Logistic regression (4 SQL-built features) | 0.914 | 0.584 |
-| Challenger: HistGradientBoostingClassifier (same 4 features, same split) | 0.916 | 0.594 |
+Models are trained on 2013 to 2022 and scored on 2023 to 2024, with a 5-session gap before the split so no training row's label looks into the test period. 25,418 stock-days are scored. All figures come from `outputs/results.json`.
 
-*Test period: 2023-2024, with a 5-session embargo before the split so no training row's
-forward label reaches into the test period. 25,418 rows scored (full), 15,881 of those are
-the transition population, the same rows for both models. Base rates: 37.4% (full), 11.6%
-(transition). The rule's PR-AUC ranks the raw `zeros_share_20d` value; the ≥50%-untraded
-cutoff (`RULE_ZEROS_SHARE_THRESHOLD`) only decides the flag count used in the
-precision/recall figures below, not this PR-AUC. Source: `outputs/results.json` →
-`baseline`, `model.single_split`, `challenger.single_split`.*
+**1. Can we see a share going quiet before it happens?** Yes, though the easy part is misleading. 37.4% of test stock-days are illiquid ahead, and most of them are shares that were already not trading. Simply guessing "the last week repeats" (the persistence guess) already scores a PR-AUC of 0.721. PR-AUC is a score from 0 to 1 for how well a ranking puts the true cases first; a random ranking scores about the base rate. The useful question is the harder one: among the 15,881 stock-days where the share traded every day of the last week, which go quiet in the next five? Only 11.6% do. There the logistic regression scores 0.584, against 0.517 for a simple rule and 0.116 for the persistence guess, which by definition cannot flag any of them. Steps 4, 6 and 7.
 
-The challenger is a second model, scored exactly the same way as the logistic regression:
-same population, same single split, same 9-year walk-forward, same flag-matching rules. The
-only difference is the model itself (`HistGradientBoostingClassifier`, scikit-learn, already
-a dependency so no new install, `random_state=42`, no hyperparameter search). On the
-single-split headline it edges the logistic regression, 0.5945 against 0.5837 PR-AUC on the
-transition population. That edge does not hold up across years: on the walk-forward table
-below, the challenger wins 4 of the 9 test years (2018, 2021, 2023, 2024) and the logistic
-regression wins the other 5 (2016, 2017, 2019, 2020, 2022). There is no consistent winner
-between the two models, only a marginal single-split edge for the challenger. Both beat both
-baselines (persistence and the rule) in every one of the 9 years.
+**2. Does a model beat a simple rule?** At ranking, yes; at the rule's own cut-off, not by much. The rule flags a share when it went untraded on at least half of its last 20 sessions. In every one of 9 test years, 2016 to 2024 (each refit on all earlier years), both models rank the quiet-turning shares better than the rule, as the chart above shows. But at the rule's own number of flags in 2023 to 2024 (25), the logistic regression picks exactly the same 25 stock-days, right 84% of the time. Its gain comes from ranking better below that cut-off. Step 7.
 
-**Where the model actually adds value, and where it doesn't.** At the rule's own flag count
-(25 rows in 2023-2024), the logistic regression's top-ranked rows are identical to the
-rule's, same precision (84%), same recall (1.1%). The logistic regression's higher PR-AUC
-comes entirely from ranking better *below* that cutoff, not from beating the rule at the
-operating point a desk would use today. The challenger does better at this same cutoff: its
-top 25 rows differ from the rule's, catching 23 of 25 correctly (92% precision) against 21
-of 25 (84%) for both the rule and the logistic regression. On the transition population more
-broadly, both models' rankings beat the rule's **in every one of 9 overlapping test years**,
-2016 through 2024, refit on an expanding window each time, a stability check across years of
-the same pair of scorers, not nine independent replications, but still not one lucky split
-(the same caveat applies to the 4-against-5 tally above: overlapping expanding windows of
-the same market, not independent trials):
+**3. Which signal matters most?** The share of the last 20 sessions with no trade (`zeros_share_20d`). Shuffling it drops the logistic regression's PR-AUC by 0.3658, against 0.1085 for shuffling average volume, and by 0.3343 against 0.1228 in the second model. Volatility and the volume z-score add almost nothing. Step 7 and the chart below.
 
-![Walk-forward PR-AUC by year, both models vs. rule vs. persistence](figures/walkforward_chart.png)
+**4. Does a more flexible model help?** Barely. A gradient-boosted tree model (`HistGradientBoostingClassifier`) scores 0.594 against the logistic regression's 0.584 on the 2023 to 2024 test, and at the rule's 25 flags it is right 23 times (92%). Across the 9 test years, though, it wins only 4 (2018, 2021, 2023, 2024) and the logistic regression wins the other 5, so there is no consistent winner. Step 7.
 
-The quintile chart below (computed on **train years only**, before 2023: in-sample, shown
-as a feature-selection check, not held-out validation; the walk-forward chart above is the
-held-out evidence) shows `zeros_share_20d` separating forward risk cleanly on its own:
+| Method | PR-AUC, all stock-days | PR-AUC, traded every day last week |
+|---|---:|---:|
+| Persistence (last 5 sessions repeat) | 0.721 | 0.116 |
+| Rule: ranked by `zeros_share_20d` | 0.898 | 0.517 |
+| Logistic regression (4 features built in SQL) | 0.914 | 0.584 |
+| Gradient-boosted trees (same 4 features, same split) | 0.916 | 0.594 |
 
-![Forward illiquidity rate by quintile](figures/quintile_chart.png)
+The rule's PR-AUC ranks the raw `zeros_share_20d` value; the 50% cut-off only sets the flag count used in question 2. The 9 test years overlap (each model is refit on a growing window of the same market), so they show stability across years, not nine independent trials.
 
-The logistic regression's standardised coefficients are `avg_volume_20d` -7.51,
-`zeros_share_20d` +2.75, `volatility_20d` -0.018, `volume_zscore_60d` -0.007. The first two
-features carry essentially all of the weight, the last two add almost nothing. Reading
-`avg_volume_20d`'s larger magnitude as "the more important feature" would be a mistake,
-though: the two are only weakly correlated (-0.16 on train years, computed by
-`model/train_model.py` and stored in `outputs/model_results.json` →
-`train_years_feature_correlation_avg_volume_zeros_share`), but
-`avg_volume_20d` is heavily right-skewed (median 18,325, 99th percentile 8.56 million)
-while `zeros_share_20d` is bounded to [0, 1], and a standardised coefficient on a
-heavy-tailed feature can be inflated by that skew relative to a bounded one.
+![Bar chart of the drop in PR-AUC when each feature is shuffled, for both models: zeros_share_20d drops most, average volume second, volatility and volume z-score near zero](figures/permutation_chart.png)
 
-Permutation importance settles which of the two actually drives more of the separation
-shown in the quintile chart above: shuffle one raw feature at a time, holding the rest
-fixed, and measure how much the transition test set's PR-AUC drops, a scale-invariant
-measure unlike a standardised coefficient, run for both models
-(`sklearn.inspection.permutation_importance`, `scoring="average_precision"`, `n_repeats=20`,
-`random_state=42`):
+*Shuffling one feature at a time and measuring the fall in PR-AUC (`sklearn.inspection.permutation_importance`, 20 repeats) does not depend on each feature's scale, so it is the fairer measure of which one matters.*
 
-![Permutation importance, both models, transition test set](figures/permutation_chart.png)
+The logistic regression's standardised coefficients point the other way: `avg_volume_20d` -7.51 against `zeros_share_20d` +2.75 (`volatility_20d` -0.018, `volume_zscore_60d` -0.007). That is a scale effect. Average volume is heavily skewed (median 18,325, 99th percentile 8.56 million) while the untraded share sits between 0 and 1, and the two are only weakly correlated (-0.16 on the training years, `outputs/model_results.json`).
 
-`zeros_share_20d`'s drop is the larger one in both models: 0.3658 against `avg_volume_20d`'s
-0.1085 for the logistic regression (3.4x), and 0.3343 against 0.1228 for the challenger
-(2.7x). `zeros_share_20d` is the feature that actually drives the separation, despite
-`avg_volume_20d`'s larger standardised logistic-regression coefficient, which is a scale
-artifact of the skew described above, not a sign of greater importance. `volatility_20d`
-and `volume_zscore_60d` are both near zero in both models; the logistic regression's
-volatility drop is even slightly negative, consistent with contributing nothing.
+![Bar chart of the share of stock-days illiquid ahead by quintile of zeros_share_20d, near zero in the two lowest quintiles, then about 22%, 72% and almost 100%](figures/quintile_chart.png)
 
-One caveat on reading these drops: `avg_volume_20d` and `zeros_share_20d` are weakly
-correlated (-0.16 on train years, computed and sourced above). Each feature's drop is
-measured with the other held fixed at its real, correlated value, so shuffling one in
-isolation can occasionally produce feature combinations unlike the real data, though with a
-correlation this weak the effect is likely small. The two drops are each-held-out-alone
-numbers, not an additive decomposition of total importance. A simpler two-feature model
-(`avg_volume_20d` and `zeros_share_20d` only) would likely perform about as well as the
-four-feature version, not tested here.
+*Computed on the training years only, so it is a check on the feature, not held-out evidence: the more often a share went untraded last month, the more likely it goes quiet next week.*
 
 ## How I built it
 
-1. **Look at the raw data.** Four public datasets, one author (Barack Wanjawa, University
-   of Nairobi), one 13-column schema, CC BY 4.0, downloaded with no login from Mendeley
-   Data's bulk-zip API: 2013-2020, 2021, 2022, 2023-Oct 2024. A gap the old planning notes
-   flagged ("no verified source for 2021-2022") turned out to be stale: the same author's
-   series already covers it.
-2. **Clean it.** Real schema drift between eras (`DATE`/`CODE` become `Date`/`Code`;
-   `Adjust` becomes `Adjusted Price`), a date format that changes mid-series
-   (`2-Jan-13` vs `03-Jan-2023`), `Volume` written with thousands commas, `Change%` written
-   as an **unsigned magnitude** (confirmed by comparing it against a computed percentage:
-   0 mismatches once the sign is handled correctly instead of 59,413 false ones), market
-   indices mixed into the price files (`^NASI`, `^N20I`, …, excluded: an index has no
-   comparable single-instrument volume), and 7 sector rows with no company name dropped
-   (4 blank trailing rows in two older files, plus 3 in the 2023-2024 file where a section
-   label landed in the `Stock_code` column instead of its own row: a source authoring bug
-   found by reading the raw file).
-3. **Warehouse it.** DuckDB, loaded from the cleaned parquet files.
-4. **Build the SQL models.** The step that mattered most: a **dense per-stock session
-   grid** before any rolling window. The source never once writes a literal volume of `0`:
-   an untraded day is either a row with `volume = "-"` or, for some stocks, **no row at
-   all**. MSC alone is missing 552 of its own 2,941 bounded sessions. A window function over
-   the raw sparse table would have silently stretched "the next 5 sessions" across however
-   many calendar gaps happened to be in the way. The grid is bounded to each stock's own
-   first/last observed date, so a delisted name does not read as "illiquid forever."
-   Features and both labels then use `ROWS BETWEEN n PRECEDING/FOLLOWING`, never a date
-   range, on that dense grid.
-5. **Check it.** 8 SQL checks that must return zero rows: no duplicate (stock, session)
-   rows, the grid never leaves a stock's own listed life, the forward label is `NULL` in
-   exactly a stock's last 5 sessions and nowhere else, the trailing flag is `NULL` in
-   exactly the first 4, no negative or fractional volume, dates in range, every price code
-   resolves to a sector. A separate hand-built test (`tests/test_label_logic.py`) computes
-   the two label windows on a tiny 14-row sequence with a known answer and checks the real
-   SQL against it. This is the single most important correctness test in the project.
-6. **Baseline it.** A naive persistence guess and a fixed rule (untraded ≥50% of the last 20
-   sessions), scored on the test period only.
-7. **Model it.** Logistic regression, scaled and fit on training years only, compared to
-   the baselines by matching flag counts rather than a fixed 0.5 cutoff (meaningless on an
-   11% positive rate).
-8. **Report, chart, and build the page.** Every figure on the README and the site reads from
-   `outputs/results.json`.
+1. **Look at the raw data.** Four public datasets by one author (Barack Wanjawa, University of Nairobi), one 13-column layout, CC BY 4.0, downloaded without a login from Mendeley Data: 2013 to 2020, 2021, 2022, and 2023 to October 2024 (`ingest/fetch_mendeley.py`).
+2. **Clean it.** The column names change between files (`DATE` becomes `Date`, `Adjust` becomes `Adjusted Price`), the date format changes mid-series (`2-Jan-13` against `03-Jan-2023`), volume carries thousands commas, and market indices (`^NASI`, `^N20I` and others) sit in the same files as company shares. Indices are dropped because an index has no trading volume of its own (`clean/`).
+3. **Load a database.** The cleaned files go into DuckDB, a database held in one file (`warehouse/build_db.py`).
+4. **Build a full calendar per share before any rolling window.** The source never writes a volume of 0: an untraded day is either a row with volume `-` or no row at all. MSC alone is missing 552 of its 2,941 sessions. A rolling window over the raw rows would stretch "the next 5 sessions" across whatever gaps were in the way. So `sql/` first builds one row per share per trading session, from that share's first to its last trading date (so a delisted share does not read as illiquid forever), then computes the features and the label with row-based windows.
+5. **Check the tables.** Eight SQL queries in `checks/` must return zero rows: no duplicate share-session rows, no row outside a share's listed life, the forward label empty in exactly a share's last 5 sessions, and so on. `tests/test_label_logic.py` works out both label windows by hand on a 14-row example and checks the SQL gives the same answer.
+6. **Try the simple answers first.** The persistence guess and the 50%-untraded rule, scored on the test period only (`baseline/rule_of_thumb.py`).
+7. **Fit the models.** A logistic regression (a model that weighs each input and turns the total into a probability), scaled and fitted on training years only, then the gradient-boosted challenger on the same features and split (`model/`). They are compared with the rule at the same number of flags, because a fixed 0.5 cut-off means little when only 11.6% of rows are positive. Then the walk-forward test refits both on each year's history and scores the next year.
+8. **Write the results.** `report/` writes `outputs/results.json` and the charts; every figure in this README and on the results page reads from that file. `site/build_page.py` builds a results page from it, not yet deployed to a live address.
 
 ## Problems I hit
 
-- **The persistence trap.** The first thing any model here can "discover" is that a dead
-  stock stays dead. Reporting only the full-population PR-AUC would have been quietly
-  dishonest; splitting out the transition population was the fix, worked out before writing
-  any model code by checking the plan against likely failure modes first (see
-  `docs/METHODOLOGY.md`'s "Decisions" section).
-- **`0/0` is `NaN`, not `NULL`.** A 60+ session stretch of constant (zero) volume makes the
-  60-day z-score's standard deviation exactly 0. DuckDB returns a floating-point `NaN` for
-  that division, which sails straight past every `IS NOT NULL` filter. Found by scikit-learn
-  refusing to fit, not by inspection. Fixed with `NULLIF(stddev, 0)`.
-- **`Change%` has no sign.** The source writes it as an unsigned magnitude, so a naive
-  signed comparison against a computed percentage disagreed on 59,413 of 126,054 rows. It
-  looked like a major data-quality problem until a handful of rows by eye showed the
-  pattern (`Change` = -4.5, `Change%` = "6.25%", no minus sign).
-- **77 stock codes were not the ~60-64 expected.** The combined price files carry 77
-  distinct codes, not 68. 9 of those are market indices (`^NASI`, `^N20I`, `^FNK25`, …)
-  mixed into the same files as real equities, with their own row in the sector files'
-  "Indices" category, excluded once found (77 - 9 = 68), not averaged away.
+- **A model that only learned "a quiet share stays quiet".** On all stock-days, persistence alone scores 0.721, so a high headline number proved little. I split out the shares that traded every day of the last week and report that population first (`docs/METHODOLOGY.md`, "Decisions").
+- **`0/0` came back as `NaN`, not `NULL`.** A share with 60 sessions of zero volume has a standard deviation of 0, and DuckDB returns `NaN` for the z-score, which passes every `IS NOT NULL` filter. scikit-learn refused to fit, which is how I found it. The fix is `NULLIF(stddev, 0)`.
+- **`Change%` has no minus sign.** Compared with a percentage I computed from prices, it disagreed on 59,413 of the 126,054 rows that carry both columns. Reading a few rows by eye showed why: `Change` was -4.5 and `Change%` "6.25%". Once the sign is taken from `Change`, there are 0 mismatches.
+- **77 codes, not 68.** Nine of the codes in the price files are market indices. They have their own "Indices" category in the sector files and are dropped (77 - 9 = 68).
+- **Sector labels in the wrong column.** Seven rows had no company name: four blank rows at the end of two older files, and three in the 2023 to 2024 file where a section heading sat in the `Stock_code` column. I found them by reading the raw file and dropped them.
 
 ## Data
 
-[Nairobi Securities Exchange All Stocks Prices](https://data.mendeley.com/datasets/73rb78pmzw/2),
-Barack Wanjawa, University of Nairobi, via Mendeley Data (four linked datasets covering
-2013-2020, 2021, 2022 and 2023-2024), CC BY 4.0. Scraped from live.mystocks.co.ke, licensed
-by the NSE. Not redistributed here: `ingest/fetch_mendeley.py` downloads it fresh into a
-gitignored `data/`, and `data/raw/manifest.json` records the exact source URL and a sha256
-of every file fetched.
+| Source | Terms | Size | Period |
+|---|---|---|---|
+| [Nairobi Securities Exchange All Stocks Prices](https://data.mendeley.com/datasets/73rb78pmzw/2), Barack Wanjawa, University of Nairobi, via Mendeley Data (four linked datasets) | CC BY 4.0 | 68 companies, daily price and volume | January 2013 to October 2024 |
 
-This is a **frozen historical archive**, last updated November 2024, not a live feed. There
-is deliberately no scheduled-refresh workflow, unlike `kenya-aid-flows` (this portfolio's
-other data-engineering project), which pulls from a live API on a monthly schedule.
+The data was scraped from live.mystocks.co.ke, licensed by the NSE. It is not stored here: `ingest/fetch_mendeley.py` downloads it into a gitignored `data/`, and `data/raw/manifest.json` records each file's source URL and sha256. The archive was last updated in November 2024, so there is no scheduled refresh.
 
 ## Limits
 
-- Returns are computed from the raw close, which the source **echoes unchanged** on an
-  untraded day rather than leaving blank. That understates true 20-day return volatility on
-  the thinnest names. A day with no trade is not really a zero-return day, it is a missing
-  one. Stated here rather than left for a reader to catch.
-- `volume_zscore_60d` is genuinely undefined (not computed, not imputed) for a stock with
-  zero volume for 60 straight sessions, a real state in this market, not a bug.
-- Sector is shown for grouping only on the site; it is never a model feature, since it is
-  static and would mostly memorise which names are already known to be thin rather than
-  generalise.
-- The standardised coefficients describe association within this sample, not a causal claim.
-- The challenger (`HistGradientBoostingClassifier`) runs on scikit-learn's defaults,
-  `random_state=42`, no hyperparameter search. The walk-forward result (no consistent winner
-  against the logistic regression) describes this specific baseline challenger, not gradient
-  boosting in general; a tuned version might do better or worse.
-- The "days to exit" column on the results page is an illustrative 20%-participation
-  execution rule, not a market-impact model.
-- Kenya Power preference shares (`KPLC-P4`, `KPLC-P7`) are kept as separate listed
-  instruments, not merged with the ordinary `KPLC` line.
+- **Returns on untraded days.** The source repeats the last close on a day with no trade, so 20-day volatility is understated for the thinnest shares. A day without a trade is a missing return, not a zero one.
+- **The volume z-score is undefined** for a share with no volume for 60 straight sessions, a real state in this market. It is left empty, not filled in.
+- **Sector is not a model feature.** It is fixed per share and would mostly memorise which names are already thin.
+- **Coefficients show association in this sample**, not cause.
+- **The challenger is untuned.** It runs on scikit-learn's defaults (`random_state=42`, no search), so "no consistent winner" describes this model, not gradient boosting in general.
+- **"Days to exit" on the results page** assumes selling at 20% of each day's volume. It is an illustration, not a market-impact model.
+- **Kenya Power preference shares** (`KPLC-P4`, `KPLC-P7`) are kept as separate shares, not merged with `KPLC`.
 
 ## How to run
 
+Tested on Python 3.13 (the version CI runs). Main libraries: pandas, DuckDB, scikit-learn, matplotlib (pinned in `requirements.txt`).
+
 ```bash
 pip install -r requirements.txt
-py -3 run_all.py            # every stage, in order, ~100s with cached downloads
-py -3 -m pytest -q          # 22 hermetic tests, no live download needed
-py -3 checks/run_checks.py  # the 8 SQL correctness checks on their own
+python run_all.py            # every stage in order, about 100 seconds once the data is downloaded
+python -m pytest -q          # 22 tests, no download needed
+python checks/run_checks.py  # the 8 SQL checks on their own
 ```
 
-Each stage can also be run on its own (`py -3 clean/run_clean.py`, `py -3 sql/run_sql.py`,
-…): see the docstring at the top of each script.
+Each stage also runs on its own (`python clean/run_clean.py`, `python sql/run_sql.py` and so on); the docstring at the top of each script says what it does.
 
 ## Project structure
 
 ```
-ingest/      fetch_mendeley.py      downloads the 4 CSV sets + sector files, writes manifest.json
-clean/       clean_prices.py, clean_sectors.py, common.py, rule_log.py
-warehouse/   build_db.py            loads the cleaned data into DuckDB
-sql/         01-05 numbered .sql,   sessions, dense grid, features, labels, marts;
-             template.py            template.py substitutes settings.py's constants into the .sql files' {{TOKENS}}
-checks/      01-08 numbered .sql    each one a query that must return zero rows
-baseline/    rule_of_thumb.py       persistence and a fixed zeros_share_20d rule, scored on the test period
-model/       train_model.py         logistic regression, single split + walk-forward by year,
-                                    permutation importance for both models
-             train_challenger.py    HistGradientBoostingClassifier challenger, scored the same way
-report/      make_results.py, make_figures.py, rounding.py
-site/        build_page.py          builds site/index.html from outputs/results.json
-tests/       22 hermetic pytest tests, including the hand-built label-logic cross-check
-settings.py  every constant (window sizes, thresholds, split year) in one place
-run_all.py   runs every stage above in order
+ingest/      fetch_mendeley.py: downloads the four price sets and sector files, writes manifest.json
+clean/       one cleaning step per function, each logged by rule_log.py
+warehouse/   build_db.py: loads the cleaned data into DuckDB
+sql/         01 to 05: sessions, full calendar, features, labels, results tables;
+             template.py fills in the window sizes from settings.py
+checks/      01 to 08: each a query that must return zero rows
+baseline/    rule_of_thumb.py: persistence and the 50%-untraded rule
+model/       train_model.py (logistic regression, walk-forward, permutation importance),
+             train_challenger.py (gradient-boosted trees, scored the same way)
+report/      make_results.py, make_figures.py
+site/        build_page.py: the results page, from outputs/results.json
+tests/       22 tests, including the hand-worked label check
+settings.py  every window size, threshold and the split year in one place
+run_all.py   runs every stage in order
+build_notebook.py  generates NSE_Liquidity_Radar.ipynb
 ```
 
 ## License
 
-MIT (code). The underlying NSE price data is CC BY 4.0, attributed above.
+MIT for the code. The NSE price data is CC BY 4.0, credited above.
+
+Alven Yuka · [LinkedIn](https://www.linkedin.com/in/alven-yuka-610b78174/) · [Email](mailto:alvenyuka2@gmail.com)
