@@ -53,7 +53,7 @@ Each line is a decision I made, the option I turned down, and why.
 - **Shares that traded every day of the last week reported first, not all stock-days.** On all stock-days the persistence guess already scores high, so a headline there would prove little.
 - **A full calendar per share before any rolling window, not windows over the raw rows.** An untraded session is often a missing row, so a window over raw rows would stretch across the gaps.
 - **A fixed threshold for "illiquid" chosen in advance, not a percentile of the whole sample.** A percentile over all years would use later data to label earlier rows.
-- **Models compared with the rule at the same number of flags, not at a cut-off of one half.** Few rows are positive, so a fixed cut-off says little about which ranking is better.
+- **Models compared with the rule at the same number of flags, not at a fixed cut-off.** Only 11.6% of rows are positive (step 7), so a fixed cut-off says little about which ranking is better.
 - **Market indices dropped, not modelled as shares.** An index has no trading volume of its own.
 
 ## How I built it
