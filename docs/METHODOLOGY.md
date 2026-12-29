@@ -56,8 +56,7 @@ A single time split (train before 2023, test 2023-2024) is the headline, with a 
 training, because their forward labels look 1-5 sessions ahead and would otherwise reach
 into the test period. The walk-forward table (`model/train_model.py`,
 `run_walkforward`) repeats this with an expanding window, one extra test year at a time,
-2016 through 2024. The single split is one market regime (2023-2024: thin NSE turnover,
-KES depreciation); the walk-forward table is the evidence that the result is not one lucky
+2016 through 2024. The single split is one short period (2023-2024); the walk-forward table is the evidence that the result is not one lucky
 year.
 
 No stock is held out entirely, and no stock or sector dummy is used as a feature: an
@@ -83,10 +82,10 @@ Cut:
   [0, 1]. Permutation importance (`outputs/model_results.json`,
   `outputs/challenger_results.json`, `permutation_importance_by_feature`) settles which one
   actually drives the model: `zeros_share_20d`'s mean PR-AUC drop is 3.4x `avg_volume_20d`'s
-  for the logistic regression (0.3658 vs 0.1085) and 2.7x for the challenger (0.3343 vs
-  0.1228). `zeros_share_20d` is the real driver in both models; the larger standardised
+  for the logistic regression (0.3628 vs 0.1099) and 2.6x for the challenger (0.3284 vs
+  0.1263). `zeros_share_20d` is the real driver in both models; the larger standardised
   coefficient on `avg_volume_20d` is a scale artifact of its skew, not greater importance
-  (see the README's Results section for the full comparison and its correlation caveat).
+  (see the results in `TECHNICAL_NOTES.md` for the full comparison and its correlation caveat).
 - **Shares-outstanding turnover**: not present in the source data.
 - **12-month High/Low**: present in the source but of unstated construction and redundant
   with the rolling windows already built.
@@ -127,7 +126,7 @@ same walk-forward, same flag-matching rules) was added, together with permutatio
 for both models. It did add something the earlier draft assumed it would not: it resolved
 the open question the logistic regression's coefficients alone could not settle (see the
 Features section above), and it edges the logistic regression on the single-split headline,
-0.5945 against 0.5837 PR-AUC on the transition population, with no consistent winner across
+0.5939 against 0.5878 PR-AUC on the transition population, with no consistent winner across
 the 9-year walk-forward (the challenger wins 4 years, the logistic regression wins 5). A
 FastAPI service, Docker and a scheduled-refresh workflow stay cut for the reasons above: this
 addition is a second scored model inside the existing pipeline, not new infrastructure.

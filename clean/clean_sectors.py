@@ -43,6 +43,41 @@ def concatenate_all_years(sector_files):
     return combined
 
 
+def move_sector_headings(combined):
+    """In the 2023-2024 file, three section headings were typed into the Stock_code column, and
+    the companies under them kept the sector above. KenGen and Kenya Power, for example, sit
+    under 'Construction and Allied', although every earlier file has them in Energy and
+    Petroleum. Each company below a heading gets that heading as its sector."""
+    # The spelling of each sector name, looked up by its capital-letter form
+    spelling = {"EXCHANGE TRADED FUNDS": "Exchange Traded Funds"}
+    for sector_name in combined["sector"].dropna().unique():
+        spelling[sector_name.upper()] = sector_name
+
+    sectors = combined["sector"].tolist()
+    codes = combined["stock_code"].tolist()
+    names = combined["stock_name"].tolist()
+    years = combined["as_of_year"].tolist()
+    heading = None
+    sector_above = None
+    moved_codes = []
+    for row in range(len(combined)):
+        no_name = pd.isna(names[row]) or names[row] == ""
+        if no_name and not pd.isna(codes[row]) and codes[row] in spelling:
+            heading = spelling[codes[row]]
+            sector_above = (years[row], sectors[row])
+            continue
+        if heading is not None and (years[row], sectors[row]) != sector_above:
+            heading = None
+        if heading is not None:
+            sectors[row] = heading
+            moved_codes.append(codes[row])
+    combined = combined.copy()
+    combined["sector"] = pd.array(sectors, dtype="string")
+    log_rule(TABLE, "move_sector_headings", len(combined), len(combined),
+             note=f"{len(moved_codes)} companies moved to the heading above them: {moved_codes}")
+    return combined
+
+
 def drop_malformed_rows(combined):
     """Removes two different things, both caught by the same rule (every real holding has a
     company name, so no-name rows are never real holdings):
@@ -50,7 +85,7 @@ def drop_malformed_rows(combined):
       file (4 rows total, found by reading the raw files directly).
     - 3 rows in the 2023-2024 file where a new section's label (e.g. 'Energy and Petroleum')
       has been misplaced into the Stock_code column, Stock_name left empty, Sector still
-      showing the previous section -- a source authoring error.
+      showing the previous section. move_sector_headings has already used these labels.
     7 rows removed in total (confirmed against data/clean/rule_log.csv after a run)."""
     rows_in = len(combined)
     is_malformed = combined["stock_name"].isna() | (combined["stock_name"].str.strip() == "")
@@ -93,6 +128,7 @@ def count_sector_changes(combined):
 def clean_sectors():
     sector_files = find_sector_files()
     combined = concatenate_all_years(sector_files)
+    combined = move_sector_headings(combined)
     combined = drop_malformed_rows(combined)
     combined = drop_index_codes(combined)
     count_sector_changes(combined)
