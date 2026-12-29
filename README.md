@@ -41,9 +41,9 @@ The [notebook](https://nbviewer.org/github/alvenyuka/nse-liquidity-radar/blob/ma
 
 ## Choices I made
 
-- The main test uses shares that looked healthy. Predicting that a quiet share stays quiet is easy and tells an investor nothing new.
-- Every share gets a row for every trading day. Skipping the missing days would hide the very thing I was measuring.
-- The simple rule stays in the results, to show where the model helps and where it does not.
+- **The main test uses shares that looked healthy instead of all shares.** Predicting that a quiet share stays quiet is easy and tells an investor nothing new.
+- **I do not skip missing days.** Every share gets a row for every trading day, because the gaps are the very thing I am measuring.
+- **I report the simple rule next to the models rather than leaving it out.** It shows where a model helps and where it does not.
 
 ## Limits
 
