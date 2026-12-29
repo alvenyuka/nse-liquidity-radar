@@ -18,7 +18,7 @@ I trained on 2013 to 2022 and tested on 2023 to 2024. The hard cases are shares 
 
 **1. Can we see it coming?** Partly. The model scored 0.588 at putting these shares near the top of its list. Guessing would score about 0.116. (The measure is called PR-AUC, and a perfect list scores 1.)
 
-**2. Is the model better than a simple rule?** At ranking shares, yes: the rule scored 0.517. At raising a short list of alarms, no. When each raised 25 alarms, both were right 21 times. Those alarms caught only 1.1% of the cases, so most were missed.
+**2. Is the model better than a simple rule?** At ranking shares, yes: the rule scored 0.517. At raising a short list of alarms, hardly. With 25 alarms each, the simpler model and the rule were both right 21 times, and the more complex model 23. Those alarms caught only 1.1% of the cases, so most were missed.
 
 **3. What is the best warning sign?** How often the share went untraded over the past 20 trading days.
 

@@ -81,7 +81,7 @@ Cut:
   two, but that feature is heavily right-skewed where `zeros_share_20d` is bounded to
   [0, 1]. Permutation importance (`outputs/model_results.json`,
   `outputs/challenger_results.json`, `permutation_importance_by_feature`) settles which one
-  actually drives the model: `zeros_share_20d`'s mean PR-AUC drop is 3.4x `avg_volume_20d`'s
+  actually drives the model: `zeros_share_20d`'s mean PR-AUC drop is 3.3x `avg_volume_20d`'s
   for the logistic regression (0.3628 vs 0.1099) and 2.6x for the challenger (0.3284 vs
   0.1263). `zeros_share_20d` is the real driver in both models; the larger standardised
   coefficient on `avg_volume_20d` is a scale artifact of its skew, not greater importance
@@ -114,8 +114,8 @@ five changed the design:
 
 One more decision made once real data was in hand, not anticipated in the design review:
 excluding market indices (`^NASI`, `^N20I`, `^FNK25`, …) from the universe, discovered when
-the price-code count came to 77 rather than the expected ~60-64: described in the README's
-"Problems I hit".
+the price-code count came to 77 rather than the expected ~60-64: described in
+`TECHNICAL_NOTES.md`, "Problems I hit".
 
 A second revisit, made on 2026-11-01, well after the project was published. The first draft
 cut XGBoost as adding nothing beyond a plain logistic regression for a frozen historical
