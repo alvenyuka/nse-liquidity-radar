@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NSE Liquidity Radar | Alven Yuka</title>
-<meta name="description" content="68 NSE equities, 2013-2024: a DuckDB/SQL liquidity early-warning pipeline. Model PR-AUC 0.584 vs rule 0.517 on the honest transition subset.">
+<meta name="description" content="68 NSE equities, 2013-2024: a DuckDB/SQL liquidity early-warning pipeline. Model PR-AUC 0.588 vs rule 0.517 on the honest transition subset.">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23d9f23a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
@@ -94,9 +94,9 @@ caption{text-align:left;font-family:var(--font-mono);font-size:.8rem;color:var(-
 
 <ul class="facts">
 <li><span class="stat-num display">68</span><span class="stat-label">NSE-listed equities, 2013-2024</span></li>
-<li><span class="stat-num display">25.1%</span><span class="stat-label">of all stock-sessions were untraded</span></li>
+<li><span class="stat-num display">24.6%</span><span class="stat-label">of all stock-sessions were untraded</span></li>
 <li><span class="stat-num display">11.3%</span><span class="stat-label">of currently-liquid names turn illiquid within 5 sessions</span></li>
-<li><span class="stat-num display">0.584</span><span class="stat-label">model PR-AUC on that harder subset, vs 0.517 for a fixed rule</span></li>
+<li><span class="stat-num display">0.588</span><span class="stat-label">model PR-AUC on that harder subset, vs 0.517 for a fixed rule</span></li>
 </ul>
 </div></header>
 <section class="section" id="results">
@@ -105,19 +105,19 @@ caption{text-align:left;font-family:var(--font-mono);font-size:.8rem;color:var(-
 <div class="card"><div class="table-wrap"><table><caption>PR-AUC and base rate, test period 2023-2024 (5-session embargo before the split)</caption><thead><tr><th scope="col">Method</th><th scope="col">Base rate (full)</th><th scope="col">PR-AUC (full)</th><th scope="col">Base rate (transition)</th><th scope="col">PR-AUC (transition)</th></tr></thead><tbody>
 <tr><td>Persistence (today&#x27;s regime = tomorrow&#x27;s)</td><td>37.4%</td><td>72.127%</td><td>11.6%</td><td>11.599%</td></tr>
 <tr><td>Rule: ranked by zeros_share_20d alone</td><td></td><td>89.775%</td><td></td><td>51.741%</td></tr>
-<tr><td>Logistic regression (4 SQL-built features)</td><td></td><td>91.450%</td><td></td><td>58.371%</td></tr>
-<tr><td>Challenger (gradient-boosted trees, same 4 features)</td><td></td><td>91.645%</td><td></td><td>59.449%</td></tr>
+<tr><td>Logistic regression (4 SQL-built features)</td><td></td><td>91.534%</td><td></td><td>58.777%</td></tr>
+<tr><td>Challenger (gradient-boosted trees, same 4 features)</td><td></td><td>91.656%</td><td></td><td>59.391%</td></tr>
 </tbody></table></div></div>
-<div class="callout prose"><p><strong>Why "full population" overstates it.</strong> Most of the illiquidity in 40.8% of all rows is a stock that was already illiquid staying that way — persistence alone gets 72.127% PR-AUC for free. The question worth answering is the harder one: among the 110,765 stock-sessions that were NOT already illiquid, which ones turn within 5 sessions? There, persistence cannot even be defined usefully (it predicts nothing, since by definition these rows are not currently illiquid), the fixed rule gets 0.517, the logistic regression gets 0.584, and the challenger gets 0.594 — real, modest improvements, not free ones.</p><p><strong>Where the models actually add value.</strong> At the rule's own flag count (25 flags), the logistic regression's top-ranked rows are the exact same as the rule's — 21 of 25 correct (84% precision), identical; its higher PR-AUC comes entirely from ranking better *below* that cutoff, not from beating the rule at this operating point. The challenger does better here: its top 25 rows differ from the rule's, catching 23 of 25 correctly (92% precision). A lower, better-chosen cutoff is the natural next question, not answered here.</p><p><strong>Two models, no consistent winner.</strong> The challenger edges the logistic regression on the single-split headline above, but across the 9 walk-forward years below the challenger wins 4 and the logistic regression wins 5 — not a case for replacing the simpler model. What the two models agree on, by permutation importance (how much transition-set PR-AUC drops when one raw feature is shuffled, scale-invariant unlike a standardised coefficient): zeros_share_20d is the real driver of the separation in both — roughly 3.4&times; avg_volume_20d's effect for the logistic regression, 2.7&times; for the challenger — avg_volume_20d's larger logistic-regression coefficient was a scale artifact (it is heavy-tailed, zeros_share_20d is bounded [0,1]), not a sign that it matters more.</p></div><div class="card" style="margin-top:1.25rem"><div class="table-wrap"><table><caption>Walk-forward by year, transition population only, expanding training window</caption><thead><tr><th scope="col">Test year</th><th scope="col">Rows scored</th><th scope="col">Base rate</th><th scope="col">Persistence PR-AUC</th><th scope="col">Rule PR-AUC</th><th scope="col">LR PR-AUC</th><th scope="col">Challenger PR-AUC</th></tr></thead><tbody>
-<tr><td>2016</td><td>9,656</td><td>12.0%</td><td>0.120</td><td>0.478</td><td>0.537</td><td>0.517</td></tr>
-<tr><td>2017</td><td>9,543</td><td>11.9%</td><td>0.119</td><td>0.395</td><td>0.481</td><td>0.470</td></tr>
-<tr><td>2018</td><td>9,864</td><td>13.1%</td><td>0.131</td><td>0.486</td><td>0.552</td><td>0.563</td></tr>
-<tr><td>2019</td><td>8,674</td><td>13.9%</td><td>0.139</td><td>0.473</td><td>0.551</td><td>0.529</td></tr>
-<tr><td>2020</td><td>8,226</td><td>12.8%</td><td>0.128</td><td>0.482</td><td>0.554</td><td>0.552</td></tr>
+<div class="callout prose"><p><strong>Why "full population" overstates it.</strong> Most of the illiquidity in 40.4% of all rows is a stock that was already illiquid staying that way — persistence alone gets 72.127% PR-AUC for free. The question worth answering is the harder one: among the 110,772 stock-sessions that were NOT already illiquid, which ones turn within 5 sessions? There, persistence cannot even be defined usefully (it predicts nothing, since by definition these rows are not currently illiquid), the fixed rule gets 0.517, the logistic regression gets 0.588, and the challenger gets 0.594 — real, modest improvements, not free ones.</p><p><strong>Where the models actually add value.</strong> At the rule's own flag count (25 flags), the logistic regression's top-ranked rows are the exact same as the rule's — 21 of 25 correct (84% precision), identical; its higher PR-AUC comes entirely from ranking better *below* that cutoff, not from beating the rule at this operating point. The challenger does better here: its top 25 rows differ from the rule's, catching 23 of 25 correctly (92% precision). A lower, better-chosen cutoff is the natural next question, not answered here.</p><p><strong>Two models, no consistent winner.</strong> The challenger edges the logistic regression on the single-split headline above, but across the 9 walk-forward years below the challenger wins 4 and the logistic regression wins 5 — not a case for replacing the simpler model. What the two models agree on, by permutation importance (how much transition-set PR-AUC drops when one raw feature is shuffled, scale-invariant unlike a standardised coefficient): zeros_share_20d is the real driver of the separation in both — roughly 3.3&times; avg_volume_20d's effect for the logistic regression, 2.6&times; for the challenger — avg_volume_20d's larger logistic-regression coefficient was a scale artifact (it is heavy-tailed, zeros_share_20d is bounded [0,1]), not a sign that it matters more.</p></div><div class="card" style="margin-top:1.25rem"><div class="table-wrap"><table><caption>Walk-forward by year, transition population only, expanding training window</caption><thead><tr><th scope="col">Test year</th><th scope="col">Rows scored</th><th scope="col">Base rate</th><th scope="col">Persistence PR-AUC</th><th scope="col">Rule PR-AUC</th><th scope="col">LR PR-AUC</th><th scope="col">Challenger PR-AUC</th></tr></thead><tbody>
+<tr><td>2016</td><td>9,608</td><td>11.9%</td><td>0.119</td><td>0.473</td><td>0.524</td><td>0.512</td></tr>
+<tr><td>2017</td><td>9,574</td><td>11.9%</td><td>0.119</td><td>0.390</td><td>0.463</td><td>0.487</td></tr>
+<tr><td>2018</td><td>9,864</td><td>13.1%</td><td>0.131</td><td>0.486</td><td>0.549</td><td>0.565</td></tr>
+<tr><td>2019</td><td>8,674</td><td>13.9%</td><td>0.139</td><td>0.473</td><td>0.546</td><td>0.530</td></tr>
+<tr><td>2020</td><td>8,226</td><td>12.8%</td><td>0.128</td><td>0.482</td><td>0.546</td><td>0.545</td></tr>
 <tr><td>2021</td><td>8,979</td><td>11.4%</td><td>0.114</td><td>0.549</td><td>0.625</td><td>0.633</td></tr>
-<tr><td>2022</td><td>8,619</td><td>12.2%</td><td>0.122</td><td>0.457</td><td>0.521</td><td>0.520</td></tr>
-<tr><td>2023</td><td>8,518</td><td>12.3%</td><td>0.123</td><td>0.476</td><td>0.545</td><td>0.552</td></tr>
-<tr><td>2024</td><td>7,363</td><td>10.8%</td><td>0.108</td><td>0.574</td><td>0.632</td><td>0.646</td></tr>
+<tr><td>2022</td><td>8,619</td><td>12.2%</td><td>0.122</td><td>0.457</td><td>0.523</td><td>0.519</td></tr>
+<tr><td>2023</td><td>8,518</td><td>12.3%</td><td>0.123</td><td>0.476</td><td>0.551</td><td>0.551</td></tr>
+<tr><td>2024</td><td>7,363</td><td>10.8%</td><td>0.108</td><td>0.574</td><td>0.627</td><td>0.645</td></tr>
 </tbody></table></div></div>
 </div>
 </section>
@@ -126,13 +126,13 @@ caption{text-align:left;font-family:var(--font-mono);font-size:.8rem;color:var(-
 <div class="section-head"><div><span class="pill mono">Data engineering</span><h2 class="display">Why a dense per-stock session grid exists</h2></div><p>A real frontier-market data-quality finding, caught before it reached a model.</p></div>
 
 <div class="grid2">
-<div class="card prose"><p><strong>187,792</strong> stock-session rows in the dense grid. <strong>1,749</strong> of those are sessions the source simply has no row for at all — not a zero, an absence. Confirming this before writing any rolling window mattered: a window function over the raw sparse table would have silently stretched "the next 5 sessions" across however many calendar gaps happen to fall in the way.</p><p>A further <strong>45,392</strong> rows are present but explicitly marked not traded (the source writes "-", never a literal 0). Both cases mean the same thing for this project: untraded.</p></div>
+<div class="card prose"><p><strong>186,596</strong> stock-session rows in the dense grid. <strong>553</strong> of those are sessions the source simply has no row for at all — not a zero, an absence. Confirming this before writing any rolling window mattered: a window function over the raw sparse table would have silently stretched "the next 5 sessions" across however many calendar gaps happen to fall in the way.</p><p>A further <strong>45,392</strong> rows are present but explicitly marked not traded (the source writes "-", never a literal 0). Both cases mean the same thing for this project: untraded.</p></div>
 <div class="table-wrap"><table><caption>The 5 stocks with the most missing sessions inside their own listed life</caption><thead><tr><th scope="col">Stock</th><th scope="col">First seen</th><th scope="col">Last seen</th><th scope="col">Sessions expected</th><th scope="col">Sessions recorded</th><th scope="col">Sessions missing</th></tr></thead><tbody>
 <tr><td>MSC</td><td>2013-01-02</td><td>2024-10-31</td><td>2,941</td><td>2,389</td><td>552</td></tr>
-<tr><td>GLD</td><td>2015-05-09</td><td>2024-10-31</td><td>2,355</td><td>1,885</td><td>470</td></tr>
-<tr><td>DCON</td><td>2015-05-09</td><td>2024-10-31</td><td>2,355</td><td>2,047</td><td>308</td></tr>
-<tr><td>NBV</td><td>2015-05-09</td><td>2024-10-31</td><td>2,355</td><td>2,076</td><td>279</td></tr>
-<tr><td>FAHR</td><td>2015-05-09</td><td>2022-05-31</td><td>1,758</td><td>1,619</td><td>139</td></tr>
+<tr><td>ABSA</td><td>2013-01-02</td><td>2024-10-31</td><td>2,941</td><td>2,941</td><td>0</td></tr>
+<tr><td>ARM</td><td>2013-01-02</td><td>2024-10-31</td><td>2,941</td><td>2,941</td><td>0</td></tr>
+<tr><td>BAMB</td><td>2013-01-02</td><td>2024-10-31</td><td>2,941</td><td>2,941</td><td>0</td></tr>
+<tr><td>BAT</td><td>2013-01-02</td><td>2024-10-31</td><td>2,941</td><td>2,941</td><td>0</td></tr>
 </tbody></table></div>
 </div>
 </div>
@@ -141,19 +141,19 @@ caption{text-align:left;font-family:var(--font-mono);font-size:.8rem;color:var(-
 <div class="wrap">
 <div class="section-head"><div><span class="pill mono">The watchlist</span><h2 class="display">What the signal said on the last session</h2></div><p>Not a live feed — the Mendeley archive ends 31 Oct 2024 — this is the backtest's own snapshot, read the same way a live version would be.</p></div>
 <div class="card"><div class="table-wrap"><table><caption>Most recent reading per stock, ranked by last-20-session untraded share (as of 2024-10-31)</caption><thead><tr><th scope="col">Stock</th><th scope="col">Sector</th><th scope="col">Untraded share (20d)</th><th scope="col">Illiquid now</th><th scope="col">Days to exit KES 1M*</th></tr></thead><tbody>
-<tr><td>DCON</td><td>Commercial and Services</td><td>100.0%</td><td>yes</td><td>—</td></tr>
-<tr><td>NBK</td><td>Banking</td><td>100.0%</td><td>yes</td><td>—</td></tr>
-<tr><td>HBE</td><td>Commercial and Services</td><td>100.0%</td><td>yes</td><td>—</td></tr>
-<tr><td>KENO</td><td>Energy and Petroleum</td><td>100.0%</td><td>yes</td><td>—</td></tr>
-<tr><td>KPLC-P4</td><td>Construction and Allied</td><td>100.0%</td><td>yes</td><td>—</td></tr>
-<tr><td>KPLC-P7</td><td>Construction and Allied</td><td>100.0%</td><td>yes</td><td>—</td></tr>
+<tr><td>KPLC-P4</td><td>Energy and Petroleum</td><td>100.0%</td><td>yes</td><td>—</td></tr>
+<tr><td>KPLC-P7</td><td>Energy and Petroleum</td><td>100.0%</td><td>yes</td><td>—</td></tr>
 <tr><td>KQ</td><td>Commercial and Services</td><td>100.0%</td><td>yes</td><td>—</td></tr>
+<tr><td>DCON</td><td>Commercial and Services</td><td>100.0%</td><td>yes</td><td>—</td></tr>
+<tr><td>HBE</td><td>Commercial and Services</td><td>100.0%</td><td>yes</td><td>—</td></tr>
 <tr><td>KURV</td><td>Investment</td><td>100.0%</td><td>yes</td><td>—</td></tr>
-<tr><td>LAPR</td><td>Telecommunication</td><td>100.0%</td><td>yes</td><td>—</td></tr>
+<tr><td>LAPR</td><td>Real Estate Investment Trusts</td><td>100.0%</td><td>yes</td><td>—</td></tr>
+<tr><td>KENO</td><td>Energy and Petroleum</td><td>100.0%</td><td>yes</td><td>—</td></tr>
 <tr><td>LIMT</td><td>Agricultural</td><td>100.0%</td><td>yes</td><td>—</td></tr>
 <tr><td>MSC</td><td>Manufacturing and Allied</td><td>100.0%</td><td>yes</td><td>—</td></tr>
+<tr><td>NBK</td><td>Banking</td><td>100.0%</td><td>yes</td><td>—</td></tr>
 <tr><td>ARM</td><td>Construction and Allied</td><td>100.0%</td><td>yes</td><td>—</td></tr>
-<tr><td>GLD</td><td>Telecommunication</td><td>95.0%</td><td>yes</td><td>150.2</td></tr>
+<tr><td>GLD</td><td>Exchange Traded Funds</td><td>95.0%</td><td>yes</td><td>150.2</td></tr>
 <tr><td>KUKZ</td><td>Agricultural</td><td>70.0%</td><td>yes</td><td>7.8</td></tr>
 <tr><td>KAPC</td><td>Agricultural</td><td>70.0%</td><td>yes</td><td>28.8</td></tr>
 </tbody></table></div><p class="prose" style="margin-top:.9rem;font-size:.85rem">*Illustrative: position size divided by 20% of the stock's own 20-day average KES value traded. "—" means the stock traded nothing in the last 20 sessions, so no position size could be exited through the market at all right now.</p></div>
@@ -178,7 +178,7 @@ caption{text-align:left;font-family:var(--font-mono);font-size:.8rem;color:var(-
 </main>
 
 <footer class="foot wrap mono"><span>Alven Yuka &middot; <a href="https://alven-yuka.vercel.app">alven-yuka.vercel.app</a> &middot; <a href="https://github.com/alvenyuka/nse-liquidity-radar">https://github.com/alvenyuka/nse-liquidity-radar</a></span>
-<span>Figures read from outputs/results.json, built by site/build_page.py. Commit f275b2c.</span>
+<span>Figures read from outputs/results.json, built by site/build_page.py. Commit 03749c6.</span>
 <span>Barack Wanjawa, University of Nairobi, via Mendeley Data, CC BY 4.0.</span></footer>
 </body>
 </html>

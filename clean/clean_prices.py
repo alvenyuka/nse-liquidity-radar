@@ -71,6 +71,25 @@ def drop_unusable_rows(table):
     return kept
 
 
+def correct_wrong_years(table):
+    """Each file covers one year, so a date from another year is a typing mistake.
+    The 2017 file has 70 rows dated 09-May-15 that sit between 08-May-17 and 10-May-17. Their
+    prices follow on from 8 May 2017 too (ABSA 7.95 after 8.00; it was 15.95 in May 2015), and
+    9 May 2015 was a Saturday. The day and month are kept and the year is set to the file's."""
+    rows = len(table)
+    wrong_year = table["trade_date"].dt.year != table["intended_year"]
+    wrong_dates = sorted(table.loc[wrong_year, "trade_date"].dt.strftime("%Y-%m-%d").unique())
+    corrected = pd.to_datetime({
+        "year": table.loc[wrong_year, "intended_year"],
+        "month": table.loc[wrong_year, "trade_date"].dt.month,
+        "day": table.loc[wrong_year, "trade_date"].dt.day,
+    })
+    table.loc[wrong_year, "trade_date"] = corrected
+    log_rule(TABLE, "correct_wrong_years", rows, len(table),
+             note=f"{int(wrong_year.sum())} rows dated {wrong_dates} moved to the year of their file")
+    return table
+
+
 def check_reported_change_matches_computed(table):
     """A sanity print, not a drop: does the file's own Change% agree with (close/previous - 1)?
     Checked by hand first (73rb78pmzw/NSE_data_all_stocks_2013.csv, rows with both columns
@@ -106,16 +125,15 @@ def drop_index_codes(table):
 
 
 def drop_duplicate_stock_dates(table):
-    """The four source datasets touch adjacent years; a boundary date can appear in two files.
-    Keep the row from the file whose own intended year matches the date, so the row comes from
-    the file that was actually built to describe that year."""
+    """One share has one row per day. The 2017 file holds 24 March 2017 twice, with the same
+    prices and volumes, so the first copy is kept."""
     rows_in = len(table)
-    table["year_matches_file"] = table["trade_date"].dt.year == table["intended_year"]
-    table = table.sort_values(["stock_code", "trade_date", "year_matches_file"], ascending=[True, True, False])
+    repeated = table.duplicated(subset=["stock_code", "trade_date"], keep="first")
+    repeated_dates = sorted(table.loc[repeated, "trade_date"].dt.strftime("%Y-%m-%d").unique())
+    table = table.sort_values(["stock_code", "trade_date"], kind="stable")
     deduplicated = table.drop_duplicates(subset=["stock_code", "trade_date"], keep="first").copy()
-    deduplicated = deduplicated.drop(columns=["year_matches_file"])
     log_rule(TABLE, "drop_duplicate_stock_dates", rows_in, len(deduplicated),
-             note=f"{rows_in - len(deduplicated)} duplicate (stock_code, trade_date) rows removed, keeping the matching-year file")
+             note=f"{rows_in - len(deduplicated)} duplicate (stock_code, trade_date) rows removed, all on {repeated_dates}")
     return deduplicated
 
 
@@ -124,6 +142,7 @@ def clean_prices():
     table = concatenate_all_years(price_files)
     table = parse_columns(table)
     table = drop_unusable_rows(table)
+    table = correct_wrong_years(table)
     table = check_reported_change_matches_computed(table)
     table = drop_index_codes(table)
     table = drop_duplicate_stock_dates(table)

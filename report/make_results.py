@@ -57,7 +57,7 @@ def main():
         FROM raw_prices
         """)
     results["sectors"] = table_to_records(connection.execute(
-        "SELECT sector, COUNT(*) AS stock_codes FROM raw_sectors GROUP BY sector ORDER BY stock_codes DESC").df())
+        "SELECT sector, COUNT(*) AS stock_codes FROM raw_sectors GROUP BY sector ORDER BY stock_codes DESC, sector").df())
 
     # 3. The coverage finding that drove the dense-grid design: how much of the grid is a
     # real observed row versus a session the stock simply was not recorded for.
@@ -82,7 +82,7 @@ def main():
         )
         SELECT *, sessions_in_bounds - sessions_actually_recorded AS sessions_missing
         FROM counted
-        ORDER BY sessions_missing DESC
+        ORDER BY sessions_missing DESC, stock_code
         LIMIT 5
         """).df())
 
