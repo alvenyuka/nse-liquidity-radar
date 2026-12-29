@@ -94,9 +94,9 @@ def make_walkforward_chart():
 
     figure, axis = plt.subplots(figsize=(7, 4.5))
     axis.plot(years, model_pr_auc, marker="o", label="logistic regression", color="#3d5a00")
-    axis.plot(years, challenger_pr_auc, marker="s", label="challenger (gradient-boosted trees)", color="#1d3b6e")
-    axis.plot(years, rule_pr_auc, marker="o", label="zeros_rule", color="#c2410c")
-    axis.plot(years, persistence_pr_auc, marker="o", label="persistence (= base rate)", color="#9fbc00")
+    axis.plot(years, challenger_pr_auc, marker="s", label="boosted trees", color="#1d3b6e")
+    axis.plot(years, rule_pr_auc, marker="o", label="simple rule (days without a trade)", color="#c2410c")
+    axis.plot(years, persistence_pr_auc, marker="o", label="same as last week (no better than guessing)", color="#9fbc00")
     axis.set_xlabel("test year")
     axis.set_ylabel("PR-AUC (transition population only)")
     axis.set_title("Walk-forward PR-AUC by year: both models vs. rule vs. persistence")
@@ -122,7 +122,7 @@ def make_permutation_chart():
 
     figure, axis = plt.subplots(figsize=(7, 4.5))
     axis.bar(bar_positions - bar_width / 2, model_values, bar_width, label="logistic regression", color="#3d5a00")
-    axis.bar(bar_positions + bar_width / 2, challenger_values, bar_width, label="challenger", color="#1d3b6e")
+    axis.bar(bar_positions + bar_width / 2, challenger_values, bar_width, label="boosted trees", color="#1d3b6e")
     axis.axhline(0, color="#12161f", linewidth=0.8)
     axis.set_xticks(bar_positions)
     axis.set_xticklabels(feature_names, rotation=20, ha="right")

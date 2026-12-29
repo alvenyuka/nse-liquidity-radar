@@ -152,6 +152,14 @@
     },
     {
       "table": "prices",
+      "rule": "correct_wrong_years",
+      "rows_in": 201524,
+      "rows_out": 201524,
+      "rows_removed": 0,
+      "note": "70 rows dated ['2015-05-09'] moved to the year of their file"
+    },
+    {
+      "table": "prices",
       "rule": "check_reported_change_matches_computed",
       "rows_in": 201524,
       "rows_out": 201524,
@@ -172,7 +180,7 @@
       "rows_in": 186108,
       "rows_out": 186044,
       "rows_removed": 64,
-      "note": "64 duplicate (stock_code, trade_date) rows removed, keeping the matching-year file"
+      "note": "64 duplicate (stock_code, trade_date) rows removed, all on ['2017-03-24']"
     },
     {
       "table": "sectors",
@@ -181,6 +189,14 @@
       "rows_out": 354,
       "rows_removed": -354,
       "note": "5 source files"
+    },
+    {
+      "table": "sectors",
+      "rule": "move_sector_headings",
+      "rows_in": 354,
+      "rows_out": 354,
+      "rows_removed": 0,
+      "note": "8 companies moved to the heading above them: ['KEGN', 'KPLC-P4', 'KPLC-P7', 'KPLC', 'TOTL', 'UMME', 'LAPR', 'GLD']"
     },
     {
       "table": "sectors",
@@ -204,7 +220,7 @@
       "rows_in": 318,
       "rows_out": 318,
       "rows_removed": 0,
-      "note": "8 of 68 codes were filed under more than one sector across the years (kept as most recent)"
+      "note": "1 of 68 codes were filed under more than one sector across the years (kept as most recent)"
     },
     {
       "table": "sectors",
@@ -231,52 +247,56 @@
       "stock_codes": 12
     },
     {
-      "sector": "Construction and Allied",
-      "stock_codes": 11
-    },
-    {
       "sector": "Manufacturing and Allied",
       "stock_codes": 8
     },
     {
-      "sector": "Insurance",
-      "stock_codes": 6
+      "sector": "Energy and Petroleum",
+      "stock_codes": 7
     },
     {
       "sector": "Agricultural",
       "stock_codes": 6
     },
     {
+      "sector": "Insurance",
+      "stock_codes": 6
+    },
+    {
+      "sector": "Construction and Allied",
+      "stock_codes": 5
+    },
+    {
       "sector": "Investment",
       "stock_codes": 5
     },
     {
-      "sector": "Telecommunication",
-      "stock_codes": 3
-    },
-    {
-      "sector": "Investment Services",
-      "stock_codes": 1
-    },
-    {
       "sector": "Real Estate Investment Trusts",
-      "stock_codes": 1
+      "stock_codes": 2
     },
     {
       "sector": "Automobiles and Accessories",
       "stock_codes": 1
     },
     {
-      "sector": "Energy and Petroleum",
+      "sector": "Exchange Traded Funds",
+      "stock_codes": 1
+    },
+    {
+      "sector": "Investment Services",
+      "stock_codes": 1
+    },
+    {
+      "sector": "Telecommunication",
       "stock_codes": 1
     }
   ],
   "coverage": {
-    "grid_rows": 187792,
+    "grid_rows": 186596,
     "rows_with_a_volume_figure": 140652.0,
-    "rows_absent_from_source_entirely": 1749.0,
+    "rows_absent_from_source_entirely": 553.0,
     "rows_present_but_marked_not_traded": 45392.0,
-    "overall_untraded_share": 0.251022
+    "overall_untraded_share": 0.246222
   },
   "most_incomplete_stocks": [
     {
@@ -288,43 +308,43 @@
       "sessions_missing": 552
     },
     {
-      "stock_code": "GLD",
-      "first_date": "2015-05-09T00:00:00.000",
+      "stock_code": "ABSA",
+      "first_date": "2013-01-02T00:00:00.000",
       "last_date": "2024-10-31T00:00:00.000",
-      "sessions_in_bounds": 2355,
-      "sessions_actually_recorded": 1885,
-      "sessions_missing": 470
+      "sessions_in_bounds": 2941,
+      "sessions_actually_recorded": 2941,
+      "sessions_missing": 0
     },
     {
-      "stock_code": "DCON",
-      "first_date": "2015-05-09T00:00:00.000",
+      "stock_code": "ARM",
+      "first_date": "2013-01-02T00:00:00.000",
       "last_date": "2024-10-31T00:00:00.000",
-      "sessions_in_bounds": 2355,
-      "sessions_actually_recorded": 2047,
-      "sessions_missing": 308
+      "sessions_in_bounds": 2941,
+      "sessions_actually_recorded": 2941,
+      "sessions_missing": 0
     },
     {
-      "stock_code": "NBV",
-      "first_date": "2015-05-09T00:00:00.000",
+      "stock_code": "BAMB",
+      "first_date": "2013-01-02T00:00:00.000",
       "last_date": "2024-10-31T00:00:00.000",
-      "sessions_in_bounds": 2355,
-      "sessions_actually_recorded": 2076,
-      "sessions_missing": 279
+      "sessions_in_bounds": 2941,
+      "sessions_actually_recorded": 2941,
+      "sessions_missing": 0
     },
     {
-      "stock_code": "FAHR",
-      "first_date": "2015-05-09T00:00:00.000",
-      "last_date": "2022-05-31T00:00:00.000",
-      "sessions_in_bounds": 1758,
-      "sessions_actually_recorded": 1619,
-      "sessions_missing": 139
+      "stock_code": "BAT",
+      "first_date": "2013-01-02T00:00:00.000",
+      "last_date": "2024-10-31T00:00:00.000",
+      "sessions_in_bounds": 2941,
+      "sessions_actually_recorded": 2941,
+      "sessions_missing": 0
     }
   ],
   "label_distribution": {
-    "rows_with_a_label": 187452,
-    "base_rate_full": 0.408206,
-    "base_rate_transition": 0.112671,
-    "currently_liquid_rows": 110765.0
+    "rows_with_a_label": 186256,
+    "base_rate_full": 0.404374,
+    "base_rate_transition": 0.112592,
+    "currently_liquid_rows": 110772.0
   },
   "days_to_liquidate_assumptions": {
     "participation_rate": 0.2,
@@ -337,69 +357,9 @@
   },
   "watchlist": [
     {
-      "stock_code": "DCON",
-      "stock_name": "Deacons (East Africa) Plc",
-      "sector": "Commercial and Services",
-      "trade_date": "2024-10-31T00:00:00.000",
-      "avg_volume_20d": 0.0,
-      "close_price": 0.45,
-      "zeros_share_20d": 1.0,
-      "volume_zscore_60d": null,
-      "trailing_illiquid_5": 1,
-      "avg_kes_value_traded_20d": 0.0,
-      "days_to_liquidate_1m": null,
-      "days_to_liquidate_5m": null,
-      "days_to_liquidate_10m": null
-    },
-    {
-      "stock_code": "NBK",
-      "stock_name": "National Bank of Kenya Ltd",
-      "sector": "Banking",
-      "trade_date": "2024-10-31T00:00:00.000",
-      "avg_volume_20d": 0.0,
-      "close_price": 4.12,
-      "zeros_share_20d": 1.0,
-      "volume_zscore_60d": null,
-      "trailing_illiquid_5": 1,
-      "avg_kes_value_traded_20d": 0.0,
-      "days_to_liquidate_1m": null,
-      "days_to_liquidate_5m": null,
-      "days_to_liquidate_10m": null
-    },
-    {
-      "stock_code": "HBE",
-      "stock_name": "Homeboyz Entertainment Plc",
-      "sector": "Commercial and Services",
-      "trade_date": "2024-10-31T00:00:00.000",
-      "avg_volume_20d": 0.0,
-      "close_price": 4.66,
-      "zeros_share_20d": 1.0,
-      "volume_zscore_60d": null,
-      "trailing_illiquid_5": 1,
-      "avg_kes_value_traded_20d": 0.0,
-      "days_to_liquidate_1m": null,
-      "days_to_liquidate_5m": null,
-      "days_to_liquidate_10m": null
-    },
-    {
-      "stock_code": "KENO",
-      "stock_name": "KenolKobil Ltd",
-      "sector": "Energy and Petroleum",
-      "trade_date": "2019-10-11T00:00:00.000",
-      "avg_volume_20d": 0.0,
-      "close_price": 22.0,
-      "zeros_share_20d": 1.0,
-      "volume_zscore_60d": null,
-      "trailing_illiquid_5": 1,
-      "avg_kes_value_traded_20d": 0.0,
-      "days_to_liquidate_1m": null,
-      "days_to_liquidate_5m": null,
-      "days_to_liquidate_10m": null
-    },
-    {
       "stock_code": "KPLC-P4",
       "stock_name": "KPLC-P4",
-      "sector": "Construction and Allied",
+      "sector": "Energy and Petroleum",
       "trade_date": "2024-10-31T00:00:00.000",
       "avg_volume_20d": 0.0,
       "close_price": 4.0,
@@ -414,7 +374,7 @@
     {
       "stock_code": "KPLC-P7",
       "stock_name": "KPLC-P7",
-      "sector": "Construction and Allied",
+      "sector": "Energy and Petroleum",
       "trade_date": "2024-10-31T00:00:00.000",
       "avg_volume_20d": 0.0,
       "close_price": 6.0,
@@ -442,6 +402,36 @@
       "days_to_liquidate_10m": null
     },
     {
+      "stock_code": "DCON",
+      "stock_name": "Deacons (East Africa) Plc",
+      "sector": "Commercial and Services",
+      "trade_date": "2024-10-31T00:00:00.000",
+      "avg_volume_20d": 0.0,
+      "close_price": 0.45,
+      "zeros_share_20d": 1.0,
+      "volume_zscore_60d": null,
+      "trailing_illiquid_5": 1,
+      "avg_kes_value_traded_20d": 0.0,
+      "days_to_liquidate_1m": null,
+      "days_to_liquidate_5m": null,
+      "days_to_liquidate_10m": null
+    },
+    {
+      "stock_code": "HBE",
+      "stock_name": "Homeboyz Entertainment Plc",
+      "sector": "Commercial and Services",
+      "trade_date": "2024-10-31T00:00:00.000",
+      "avg_volume_20d": 0.0,
+      "close_price": 4.66,
+      "zeros_share_20d": 1.0,
+      "volume_zscore_60d": null,
+      "trailing_illiquid_5": 1,
+      "avg_kes_value_traded_20d": 0.0,
+      "days_to_liquidate_1m": null,
+      "days_to_liquidate_5m": null,
+      "days_to_liquidate_10m": null
+    },
+    {
       "stock_code": "KURV",
       "stock_name": "Kurwitu Ventures Ltd",
       "sector": "Investment",
@@ -459,10 +449,25 @@
     {
       "stock_code": "LAPR",
       "stock_name": "Laptrust Imara Income-REIT",
-      "sector": "Telecommunication",
+      "sector": "Real Estate Investment Trusts",
       "trade_date": "2024-10-31T00:00:00.000",
       "avg_volume_20d": 0.0,
       "close_price": 20.0,
+      "zeros_share_20d": 1.0,
+      "volume_zscore_60d": null,
+      "trailing_illiquid_5": 1,
+      "avg_kes_value_traded_20d": 0.0,
+      "days_to_liquidate_1m": null,
+      "days_to_liquidate_5m": null,
+      "days_to_liquidate_10m": null
+    },
+    {
+      "stock_code": "KENO",
+      "stock_name": "KenolKobil Ltd",
+      "sector": "Energy and Petroleum",
+      "trade_date": "2019-10-11T00:00:00.000",
+      "avg_volume_20d": 0.0,
+      "close_price": 22.0,
       "zeros_share_20d": 1.0,
       "volume_zscore_60d": null,
       "trailing_illiquid_5": 1,
@@ -502,6 +507,21 @@
       "days_to_liquidate_10m": null
     },
     {
+      "stock_code": "NBK",
+      "stock_name": "National Bank of Kenya Ltd",
+      "sector": "Banking",
+      "trade_date": "2024-10-31T00:00:00.000",
+      "avg_volume_20d": 0.0,
+      "close_price": 4.12,
+      "zeros_share_20d": 1.0,
+      "volume_zscore_60d": null,
+      "trailing_illiquid_5": 1,
+      "avg_kes_value_traded_20d": 0.0,
+      "days_to_liquidate_1m": null,
+      "days_to_liquidate_5m": null,
+      "days_to_liquidate_10m": null
+    },
+    {
       "stock_code": "ARM",
       "stock_name": "ARM Cement Plc",
       "sector": "Construction and Allied",
@@ -519,7 +539,7 @@
     {
       "stock_code": "GLD",
       "stock_name": "ABSA NewGold ETF",
-      "sector": "Telecommunication",
+      "sector": "Exchange Traded Funds",
       "trade_date": "2024-10-31T00:00:00.000",
       "avg_volume_20d": 10.0,
       "close_price": 3330.0,
@@ -637,19 +657,19 @@
       "days_to_liquidate_10m": 9389.671362
     },
     {
-      "stock_code": "CGEN",
-      "stock_name": "Car and General (K) Ltd",
-      "sector": "Automobiles and Accessories",
+      "stock_code": "ORCH",
+      "stock_name": "Kenya Orchards Ltd",
+      "sector": "Manufacturing and Allied",
       "trade_date": "2024-10-31T00:00:00.000",
-      "avg_volume_20d": 1160.0,
-      "close_price": 23.0,
+      "avg_volume_20d": 280.0,
+      "close_price": 70.0,
       "zeros_share_20d": 0.25,
-      "volume_zscore_60d": 0.288737,
+      "volume_zscore_60d": -0.129674,
       "trailing_illiquid_5": 1,
-      "avg_kes_value_traded_20d": 26680.0,
-      "days_to_liquidate_1m": 187.406297,
-      "days_to_liquidate_5m": 937.031484,
-      "days_to_liquidate_10m": 1874.062969
+      "avg_kes_value_traded_20d": 19600.0,
+      "days_to_liquidate_1m": 255.102041,
+      "days_to_liquidate_5m": 1275.510204,
+      "days_to_liquidate_10m": 2551.020408
     },
     {
       "stock_code": "LKL",
@@ -667,19 +687,19 @@
       "days_to_liquidate_10m": 11396.011396
     },
     {
-      "stock_code": "ORCH",
-      "stock_name": "Kenya Orchards Ltd",
-      "sector": "Manufacturing and Allied",
+      "stock_code": "CGEN",
+      "stock_name": "Car and General (K) Ltd",
+      "sector": "Automobiles and Accessories",
       "trade_date": "2024-10-31T00:00:00.000",
-      "avg_volume_20d": 280.0,
-      "close_price": 70.0,
+      "avg_volume_20d": 1160.0,
+      "close_price": 23.0,
       "zeros_share_20d": 0.25,
-      "volume_zscore_60d": -0.129674,
+      "volume_zscore_60d": 0.288737,
       "trailing_illiquid_5": 1,
-      "avg_kes_value_traded_20d": 19600.0,
-      "days_to_liquidate_1m": 255.102041,
-      "days_to_liquidate_5m": 1275.510204,
-      "days_to_liquidate_10m": 2551.020408
+      "avg_kes_value_traded_20d": 26680.0,
+      "days_to_liquidate_1m": 187.406297,
+      "days_to_liquidate_5m": 937.031484,
+      "days_to_liquidate_10m": 1874.062969
     },
     {
       "stock_code": "CRWN",
@@ -712,21 +732,6 @@
       "days_to_liquidate_10m": 1747.365846
     },
     {
-      "stock_code": "SLAM",
-      "stock_name": "Sanlam Kenya Plc",
-      "sector": "Insurance",
-      "trade_date": "2024-10-31T00:00:00.000",
-      "avg_volume_20d": 10260.0,
-      "close_price": 5.92,
-      "zeros_share_20d": 0.2,
-      "volume_zscore_60d": -0.135269,
-      "trailing_illiquid_5": 1,
-      "avg_kes_value_traded_20d": 60739.2,
-      "days_to_liquidate_1m": 82.319161,
-      "days_to_liquidate_5m": 411.595806,
-      "days_to_liquidate_10m": 823.191613
-    },
-    {
       "stock_code": "WTK",
       "stock_name": "Williamson Tea Kenya Plc",
       "sector": "Agricultural",
@@ -740,6 +745,21 @@
       "days_to_liquidate_1m": 10.826612,
       "days_to_liquidate_5m": 54.133059,
       "days_to_liquidate_10m": 108.266118
+    },
+    {
+      "stock_code": "SLAM",
+      "stock_name": "Sanlam Kenya Plc",
+      "sector": "Insurance",
+      "trade_date": "2024-10-31T00:00:00.000",
+      "avg_volume_20d": 10260.0,
+      "close_price": 5.92,
+      "zeros_share_20d": 0.2,
+      "volume_zscore_60d": -0.135269,
+      "trailing_illiquid_5": 1,
+      "avg_kes_value_traded_20d": 60739.2,
+      "days_to_liquidate_1m": 82.319161,
+      "days_to_liquidate_5m": 411.595806,
+      "days_to_liquidate_10m": 823.191613
     },
     {
       "stock_code": "LBTY",
@@ -757,21 +777,6 @@
       "days_to_liquidate_10m": 1066.666667
     },
     {
-      "stock_code": "NBV",
-      "stock_name": "Nairobi Business Ventures Ltd",
-      "sector": "Commercial and Services",
-      "trade_date": "2024-10-31T00:00:00.000",
-      "avg_volume_20d": 15850.0,
-      "close_price": 2.15,
-      "zeros_share_20d": 0.05,
-      "volume_zscore_60d": -0.233265,
-      "trailing_illiquid_5": 0,
-      "avg_kes_value_traded_20d": 34077.5,
-      "days_to_liquidate_1m": 146.724378,
-      "days_to_liquidate_5m": 733.621891,
-      "days_to_liquidate_10m": 1467.243783
-    },
-    {
       "stock_code": "JUB",
       "stock_name": "Jubilee Holdings Ltd",
       "sector": "Insurance",
@@ -785,6 +790,21 @@
       "days_to_liquidate_1m": 3.018139,
       "days_to_liquidate_5m": 15.090695,
       "days_to_liquidate_10m": 30.18139
+    },
+    {
+      "stock_code": "NBV",
+      "stock_name": "Nairobi Business Ventures Ltd",
+      "sector": "Commercial and Services",
+      "trade_date": "2024-10-31T00:00:00.000",
+      "avg_volume_20d": 15850.0,
+      "close_price": 2.15,
+      "zeros_share_20d": 0.05,
+      "volume_zscore_60d": -0.233265,
+      "trailing_illiquid_5": 0,
+      "avg_kes_value_traded_20d": 34077.5,
+      "days_to_liquidate_1m": 146.724378,
+      "days_to_liquidate_5m": 733.621891,
+      "days_to_liquidate_10m": 1467.243783
     },
     {
       "stock_code": "EVRD",
@@ -847,19 +867,19 @@
       "days_to_liquidate_10m": 300.267839
     },
     {
-      "stock_code": "SCOM",
-      "stock_name": "Safaricom Plc",
-      "sector": "Telecommunication",
+      "stock_code": "TCL",
+      "stock_name": "Trans-Century Plc",
+      "sector": "Investment",
       "trade_date": "2024-10-31T00:00:00.000",
-      "avg_volume_20d": 6574945.0,
-      "close_price": 16.75,
+      "avg_volume_20d": 164305.0,
+      "close_price": 0.37,
       "zeros_share_20d": 0.0,
-      "volume_zscore_60d": -0.544714,
+      "volume_zscore_60d": 3.027402,
       "trailing_illiquid_5": 0,
-      "avg_kes_value_traded_20d": 110130328.75,
-      "days_to_liquidate_1m": 0.045401,
-      "days_to_liquidate_5m": 0.227004,
-      "days_to_liquidate_10m": 0.454008
+      "avg_kes_value_traded_20d": 60792.85,
+      "days_to_liquidate_1m": 82.246514,
+      "days_to_liquidate_5m": 411.232571,
+      "days_to_liquidate_10m": 822.465142
     },
     {
       "stock_code": "ABSA",
@@ -982,9 +1002,24 @@
       "days_to_liquidate_10m": 17.213837
     },
     {
+      "stock_code": "SCOM",
+      "stock_name": "Safaricom Plc",
+      "sector": "Telecommunication",
+      "trade_date": "2024-10-31T00:00:00.000",
+      "avg_volume_20d": 6574945.0,
+      "close_price": 16.75,
+      "zeros_share_20d": 0.0,
+      "volume_zscore_60d": -0.544714,
+      "trailing_illiquid_5": 0,
+      "avg_kes_value_traded_20d": 110130328.75,
+      "days_to_liquidate_1m": 0.045401,
+      "days_to_liquidate_5m": 0.227004,
+      "days_to_liquidate_10m": 0.454008
+    },
+    {
       "stock_code": "UMME",
       "stock_name": "Umeme Ltd",
-      "sector": "Construction and Allied",
+      "sector": "Energy and Petroleum",
       "trade_date": "2024-10-31T00:00:00.000",
       "avg_volume_20d": 44755.0,
       "close_price": 16.0,
@@ -1012,49 +1047,19 @@
       "days_to_liquidate_10m": 1155.366794
     },
     {
-      "stock_code": "TPSE",
-      "stock_name": "TPS Eastern Africa (Serena) Ltd",
-      "sector": "Commercial and Services",
+      "stock_code": "TOTL",
+      "stock_name": "TotalEnergies Marketing Kenya Plc",
+      "sector": "Energy and Petroleum",
       "trade_date": "2024-10-31T00:00:00.000",
-      "avg_volume_20d": 2790.0,
-      "close_price": 12.7,
+      "avg_volume_20d": 3905.0,
+      "close_price": 21.05,
       "zeros_share_20d": 0.0,
-      "volume_zscore_60d": -0.008965,
+      "volume_zscore_60d": -0.470514,
       "trailing_illiquid_5": 0,
-      "avg_kes_value_traded_20d": 35433.0,
-      "days_to_liquidate_1m": 141.111393,
-      "days_to_liquidate_5m": 705.556967,
-      "days_to_liquidate_10m": 1411.113933
-    },
-    {
-      "stock_code": "TCL",
-      "stock_name": "Trans-Century Plc",
-      "sector": "Investment",
-      "trade_date": "2024-10-31T00:00:00.000",
-      "avg_volume_20d": 164305.0,
-      "close_price": 0.37,
-      "zeros_share_20d": 0.0,
-      "volume_zscore_60d": 3.027402,
-      "trailing_illiquid_5": 0,
-      "avg_kes_value_traded_20d": 60792.85,
-      "days_to_liquidate_1m": 82.246514,
-      "days_to_liquidate_5m": 411.232571,
-      "days_to_liquidate_10m": 822.465142
-    },
-    {
-      "stock_code": "COOP",
-      "stock_name": "Co-operative Bank of Kenya Ltd",
-      "sector": "Banking",
-      "trade_date": "2024-10-31T00:00:00.000",
-      "avg_volume_20d": 390635.0,
-      "close_price": 14.1,
-      "zeros_share_20d": 0.0,
-      "volume_zscore_60d": -0.198127,
-      "trailing_illiquid_5": 0,
-      "avg_kes_value_traded_20d": 5507953.5,
-      "days_to_liquidate_1m": 0.907778,
-      "days_to_liquidate_5m": 4.538891,
-      "days_to_liquidate_10m": 9.077782
+      "avg_kes_value_traded_20d": 82200.25,
+      "days_to_liquidate_1m": 60.827066,
+      "days_to_liquidate_5m": 304.135328,
+      "days_to_liquidate_10m": 608.270656
     },
     {
       "stock_code": "HAFR",
@@ -1072,19 +1077,19 @@
       "days_to_liquidate_10m": 1054.385188
     },
     {
-      "stock_code": "BAT",
-      "stock_name": "British American Tobacco Kenya Plc",
-      "sector": "Manufacturing and Allied",
+      "stock_code": "IMH",
+      "stock_name": "I & M Holdings Plc",
+      "sector": "Banking",
       "trade_date": "2024-10-31T00:00:00.000",
-      "avg_volume_20d": 7990.0,
-      "close_price": 356.75,
+      "avg_volume_20d": 168095.0,
+      "close_price": 28.1,
       "zeros_share_20d": 0.0,
-      "volume_zscore_60d": -0.217235,
+      "volume_zscore_60d": 0.029313,
       "trailing_illiquid_5": 0,
-      "avg_kes_value_traded_20d": 2850432.5,
-      "days_to_liquidate_1m": 1.75412,
-      "days_to_liquidate_5m": 8.770599,
-      "days_to_liquidate_10m": 17.541198
+      "avg_kes_value_traded_20d": 4723469.5,
+      "days_to_liquidate_1m": 1.058544,
+      "days_to_liquidate_5m": 5.29272,
+      "days_to_liquidate_10m": 10.585439
     },
     {
       "stock_code": "HFCK",
@@ -1102,19 +1107,19 @@
       "days_to_liquidate_10m": 47.360507
     },
     {
-      "stock_code": "IMH",
-      "stock_name": "I & M Holdings Plc",
-      "sector": "Banking",
+      "stock_code": "BAT",
+      "stock_name": "British American Tobacco Kenya Plc",
+      "sector": "Manufacturing and Allied",
       "trade_date": "2024-10-31T00:00:00.000",
-      "avg_volume_20d": 168095.0,
-      "close_price": 28.1,
+      "avg_volume_20d": 7990.0,
+      "close_price": 356.75,
       "zeros_share_20d": 0.0,
-      "volume_zscore_60d": 0.029313,
+      "volume_zscore_60d": -0.217235,
       "trailing_illiquid_5": 0,
-      "avg_kes_value_traded_20d": 4723469.5,
-      "days_to_liquidate_1m": 1.058544,
-      "days_to_liquidate_5m": 5.29272,
-      "days_to_liquidate_10m": 10.585439
+      "avg_kes_value_traded_20d": 2850432.5,
+      "days_to_liquidate_1m": 1.75412,
+      "days_to_liquidate_5m": 8.770599,
+      "days_to_liquidate_10m": 17.541198
     },
     {
       "stock_code": "KCB",
@@ -1134,7 +1139,7 @@
     {
       "stock_code": "KEGN",
       "stock_name": "Kenya Electricity Generating Company Plc",
-      "sector": "Construction and Allied",
+      "sector": "Energy and Petroleum",
       "trade_date": "2024-10-31T00:00:00.000",
       "avg_volume_20d": 2081410.0,
       "close_price": 3.82,
@@ -1147,19 +1152,19 @@
       "days_to_liquidate_10m": 6.288528
     },
     {
-      "stock_code": "CIC",
-      "stock_name": "CIC Insurance Group Ltd",
-      "sector": "Insurance",
+      "stock_code": "FTGH",
+      "stock_name": "Flame Tree Group Holdings Ltd",
+      "sector": "Manufacturing and Allied",
       "trade_date": "2024-10-31T00:00:00.000",
-      "avg_volume_20d": 69140.0,
-      "close_price": 2.2,
+      "avg_volume_20d": 34825.0,
+      "close_price": 1.05,
       "zeros_share_20d": 0.0,
-      "volume_zscore_60d": 0.337156,
+      "volume_zscore_60d": 0.033741,
       "trailing_illiquid_5": 0,
-      "avg_kes_value_traded_20d": 152108.0,
-      "days_to_liquidate_1m": 32.871381,
-      "days_to_liquidate_5m": 164.356904,
-      "days_to_liquidate_10m": 328.713809
+      "avg_kes_value_traded_20d": 36566.25,
+      "days_to_liquidate_1m": 136.738112,
+      "days_to_liquidate_5m": 683.690562,
+      "days_to_liquidate_10m": 1367.381123
     },
     {
       "stock_code": "KNRE",
@@ -1179,7 +1184,7 @@
     {
       "stock_code": "KPLC",
       "stock_name": "Kenya Power and Lighting Company Plc",
-      "sector": "Construction and Allied",
+      "sector": "Energy and Petroleum",
       "trade_date": "2024-10-31T00:00:00.000",
       "avg_volume_20d": 2357235.0,
       "close_price": 4.56,
@@ -1190,81 +1195,6 @@
       "days_to_liquidate_1m": 0.46516,
       "days_to_liquidate_5m": 2.3258,
       "days_to_liquidate_10m": 4.651599
-    },
-    {
-      "stock_code": "DTK",
-      "stock_name": "Diamond Trust Bank Kenya Ltd",
-      "sector": "Banking",
-      "trade_date": "2024-10-31T00:00:00.000",
-      "avg_volume_20d": 78820.0,
-      "close_price": 53.0,
-      "zeros_share_20d": 0.0,
-      "volume_zscore_60d": -0.635784,
-      "trailing_illiquid_5": 0,
-      "avg_kes_value_traded_20d": 4177460.0,
-      "days_to_liquidate_1m": 1.1969,
-      "days_to_liquidate_5m": 5.984498,
-      "days_to_liquidate_10m": 11.968996
-    },
-    {
-      "stock_code": "CARB",
-      "stock_name": "Carbacid Investments Plc",
-      "sector": "Manufacturing and Allied",
-      "trade_date": "2024-10-31T00:00:00.000",
-      "avg_volume_20d": 32650.0,
-      "close_price": 21.7,
-      "zeros_share_20d": 0.0,
-      "volume_zscore_60d": 1.406889,
-      "trailing_illiquid_5": 0,
-      "avg_kes_value_traded_20d": 708505.0,
-      "days_to_liquidate_1m": 7.057113,
-      "days_to_liquidate_5m": 35.285566,
-      "days_to_liquidate_10m": 70.571132
-    },
-    {
-      "stock_code": "CABL",
-      "stock_name": "East African Cables Plc",
-      "sector": "Construction and Allied",
-      "trade_date": "2024-10-31T00:00:00.000",
-      "avg_volume_20d": 30815.0,
-      "close_price": 1.05,
-      "zeros_share_20d": 0.0,
-      "volume_zscore_60d": -0.428429,
-      "trailing_illiquid_5": 0,
-      "avg_kes_value_traded_20d": 32355.75,
-      "days_to_liquidate_1m": 154.532038,
-      "days_to_liquidate_5m": 772.660192,
-      "days_to_liquidate_10m": 1545.320384
-    },
-    {
-      "stock_code": "FTGH",
-      "stock_name": "Flame Tree Group Holdings Ltd",
-      "sector": "Manufacturing and Allied",
-      "trade_date": "2024-10-31T00:00:00.000",
-      "avg_volume_20d": 34825.0,
-      "close_price": 1.05,
-      "zeros_share_20d": 0.0,
-      "volume_zscore_60d": 0.033741,
-      "trailing_illiquid_5": 0,
-      "avg_kes_value_traded_20d": 36566.25,
-      "days_to_liquidate_1m": 136.738112,
-      "days_to_liquidate_5m": 683.690562,
-      "days_to_liquidate_10m": 1367.381123
-    },
-    {
-      "stock_code": "BRIT",
-      "stock_name": "Britam Holdings Plc",
-      "sector": "Insurance",
-      "trade_date": "2024-10-31T00:00:00.000",
-      "avg_volume_20d": 95165.0,
-      "close_price": 5.54,
-      "zeros_share_20d": 0.0,
-      "volume_zscore_60d": 2.836758,
-      "trailing_illiquid_5": 0,
-      "avg_kes_value_traded_20d": 527214.1,
-      "days_to_liquidate_1m": 9.483813,
-      "days_to_liquidate_5m": 47.419066,
-      "days_to_liquidate_10m": 94.838131
     },
     {
       "stock_code": "FAHR",
@@ -1312,6 +1242,21 @@
       "days_to_liquidate_10m": 2.451429
     },
     {
+      "stock_code": "DTK",
+      "stock_name": "Diamond Trust Bank Kenya Ltd",
+      "sector": "Banking",
+      "trade_date": "2024-10-31T00:00:00.000",
+      "avg_volume_20d": 78820.0,
+      "close_price": 53.0,
+      "zeros_share_20d": 0.0,
+      "volume_zscore_60d": -0.635784,
+      "trailing_illiquid_5": 0,
+      "avg_kes_value_traded_20d": 4177460.0,
+      "days_to_liquidate_1m": 1.1969,
+      "days_to_liquidate_5m": 5.984498,
+      "days_to_liquidate_10m": 11.968996
+    },
+    {
       "stock_code": "CTUM",
       "stock_name": "Centum Investment Company Plc",
       "sector": "Investment",
@@ -1325,6 +1270,81 @@
       "days_to_liquidate_1m": 6.317343,
       "days_to_liquidate_5m": 31.586714,
       "days_to_liquidate_10m": 63.173429
+    },
+    {
+      "stock_code": "COOP",
+      "stock_name": "Co-operative Bank of Kenya Ltd",
+      "sector": "Banking",
+      "trade_date": "2024-10-31T00:00:00.000",
+      "avg_volume_20d": 390635.0,
+      "close_price": 14.1,
+      "zeros_share_20d": 0.0,
+      "volume_zscore_60d": -0.198127,
+      "trailing_illiquid_5": 0,
+      "avg_kes_value_traded_20d": 5507953.5,
+      "days_to_liquidate_1m": 0.907778,
+      "days_to_liquidate_5m": 4.538891,
+      "days_to_liquidate_10m": 9.077782
+    },
+    {
+      "stock_code": "CIC",
+      "stock_name": "CIC Insurance Group Ltd",
+      "sector": "Insurance",
+      "trade_date": "2024-10-31T00:00:00.000",
+      "avg_volume_20d": 69140.0,
+      "close_price": 2.2,
+      "zeros_share_20d": 0.0,
+      "volume_zscore_60d": 0.337156,
+      "trailing_illiquid_5": 0,
+      "avg_kes_value_traded_20d": 152108.0,
+      "days_to_liquidate_1m": 32.871381,
+      "days_to_liquidate_5m": 164.356904,
+      "days_to_liquidate_10m": 328.713809
+    },
+    {
+      "stock_code": "CARB",
+      "stock_name": "Carbacid Investments Plc",
+      "sector": "Manufacturing and Allied",
+      "trade_date": "2024-10-31T00:00:00.000",
+      "avg_volume_20d": 32650.0,
+      "close_price": 21.7,
+      "zeros_share_20d": 0.0,
+      "volume_zscore_60d": 1.406889,
+      "trailing_illiquid_5": 0,
+      "avg_kes_value_traded_20d": 708505.0,
+      "days_to_liquidate_1m": 7.057113,
+      "days_to_liquidate_5m": 35.285566,
+      "days_to_liquidate_10m": 70.571132
+    },
+    {
+      "stock_code": "CABL",
+      "stock_name": "East African Cables Plc",
+      "sector": "Construction and Allied",
+      "trade_date": "2024-10-31T00:00:00.000",
+      "avg_volume_20d": 30815.0,
+      "close_price": 1.05,
+      "zeros_share_20d": 0.0,
+      "volume_zscore_60d": -0.428429,
+      "trailing_illiquid_5": 0,
+      "avg_kes_value_traded_20d": 32355.75,
+      "days_to_liquidate_1m": 154.532038,
+      "days_to_liquidate_5m": 772.660192,
+      "days_to_liquidate_10m": 1545.320384
+    },
+    {
+      "stock_code": "BRIT",
+      "stock_name": "Britam Holdings Plc",
+      "sector": "Insurance",
+      "trade_date": "2024-10-31T00:00:00.000",
+      "avg_volume_20d": 95165.0,
+      "close_price": 5.54,
+      "zeros_share_20d": 0.0,
+      "volume_zscore_60d": 2.836758,
+      "trailing_illiquid_5": 0,
+      "avg_kes_value_traded_20d": 527214.1,
+      "days_to_liquidate_1m": 9.483813,
+      "days_to_liquidate_5m": 47.419066,
+      "days_to_liquidate_10m": 94.838131
     },
     {
       "stock_code": "BAMB",
@@ -1342,26 +1362,26 @@
       "days_to_liquidate_10m": 51.43431
     },
     {
-      "stock_code": "TOTL",
-      "stock_name": "TotalEnergies Marketing Kenya Plc",
-      "sector": "Construction and Allied",
+      "stock_code": "TPSE",
+      "stock_name": "TPS Eastern Africa (Serena) Ltd",
+      "sector": "Commercial and Services",
       "trade_date": "2024-10-31T00:00:00.000",
-      "avg_volume_20d": 3905.0,
-      "close_price": 21.05,
+      "avg_volume_20d": 2790.0,
+      "close_price": 12.7,
       "zeros_share_20d": 0.0,
-      "volume_zscore_60d": -0.470514,
+      "volume_zscore_60d": -0.008965,
       "trailing_illiquid_5": 0,
-      "avg_kes_value_traded_20d": 82200.25,
-      "days_to_liquidate_1m": 60.827066,
-      "days_to_liquidate_5m": 304.135328,
-      "days_to_liquidate_10m": 608.270656
+      "avg_kes_value_traded_20d": 35433.0,
+      "days_to_liquidate_1m": 141.111393,
+      "days_to_liquidate_5m": 705.556967,
+      "days_to_liquidate_10m": 1411.113933
     }
   ],
   "baseline": {
     "split_test_start_year": 2023,
     "cutoff_session_no": 2489,
     "embargo_days": 5,
-    "train_rows_available": 141620,
+    "train_rows_available": 141394,
     "full": {
       "rows_scored": 25418,
       "base_rate": 0.374341,
@@ -1402,8 +1422,8 @@
     "single_split": {
       "cutoff_session_no": 2489,
       "embargo_days": 5,
-      "train_rows": 141620,
-      "train_base_rate": 0.34791,
+      "train_rows": 141394,
+      "train_base_rate": 0.347313,
       "features": [
         "avg_volume_20d",
         "volatility_20d",
@@ -1411,36 +1431,36 @@
         "volume_zscore_60d"
       ],
       "coefficients_standardised": {
-        "avg_volume_20d": -7.509967,
-        "volatility_20d": -0.01824,
-        "zeros_share_20d": 2.750417,
-        "volume_zscore_60d": -0.006961
+        "avg_volume_20d": -7.482791,
+        "volatility_20d": 0.007693,
+        "zeros_share_20d": 2.756501,
+        "volume_zscore_60d": -0.0034
       },
       "permutation_importance_pr_auc_drop": {
-        "avg_volume_20d": 0.108529,
-        "volatility_20d": -0.001683,
-        "zeros_share_20d": 0.365777,
-        "volume_zscore_60d": 0.001064
+        "avg_volume_20d": 0.109935,
+        "volatility_20d": 0.00153,
+        "zeros_share_20d": 0.362833,
+        "volume_zscore_60d": 0.00043
       },
       "full": {
         "rows_scored": 25418,
         "base_rate": 0.374341,
-        "pr_auc": 0.914498,
+        "pr_auc": 0.915339,
         "same_flags_as_persistence": {
           "flagged": 9537,
-          "precision": 0.83412,
-          "recall": 0.836048
+          "precision": 0.834644,
+          "recall": 0.836574
         },
         "same_flags_as_rule": {
           "flagged": 4255,
-          "precision": 0.958872,
-          "recall": 0.428797
+          "precision": 0.958402,
+          "recall": 0.428586
         }
       },
       "transition": {
         "rows_scored": 15881,
         "base_rate": 0.115988,
-        "pr_auc": 0.583708,
+        "pr_auc": 0.58777,
         "same_flags_as_persistence": {
           "flagged": 0,
           "precision": 0.0,
@@ -1456,37 +1476,37 @@
     "walkforward_by_year_transition_only": [
       {
         "test_year": 2016,
-        "rows_scored": 9656,
-        "base_rate": 0.119511,
-        "model_pr_auc": 0.53731,
-        "rule_pr_auc": 0.477848,
-        "persistence_pr_auc": 0.119511,
-        "rule_flags": 25,
+        "rows_scored": 9608,
+        "base_rate": 0.118963,
+        "model_pr_auc": 0.523694,
+        "rule_pr_auc": 0.47296,
+        "persistence_pr_auc": 0.118963,
+        "rule_flags": 16,
         "model_same_flags_as_rule": {
-          "flagged": 25,
-          "precision": 0.72,
-          "recall": 0.015598
+          "flagged": 16,
+          "precision": 0.6875,
+          "recall": 0.009624
         }
       },
       {
         "test_year": 2017,
-        "rows_scored": 9543,
-        "base_rate": 0.11904,
-        "model_pr_auc": 0.481451,
-        "rule_pr_auc": 0.395287,
-        "persistence_pr_auc": 0.11904,
+        "rows_scored": 9574,
+        "base_rate": 0.118759,
+        "model_pr_auc": 0.462618,
+        "rule_pr_auc": 0.390384,
+        "persistence_pr_auc": 0.118759,
         "rule_flags": 17,
         "model_same_flags_as_rule": {
           "flagged": 17,
-          "precision": 0.882353,
-          "recall": 0.013204
+          "precision": 0.823529,
+          "recall": 0.012313
         }
       },
       {
         "test_year": 2018,
         "rows_scored": 9864,
         "base_rate": 0.131184,
-        "model_pr_auc": 0.552475,
+        "model_pr_auc": 0.549135,
         "rule_pr_auc": 0.485937,
         "persistence_pr_auc": 0.131184,
         "rule_flags": 29,
@@ -1500,7 +1520,7 @@
         "test_year": 2019,
         "rows_scored": 8674,
         "base_rate": 0.138806,
-        "model_pr_auc": 0.551303,
+        "model_pr_auc": 0.546279,
         "rule_pr_auc": 0.472511,
         "persistence_pr_auc": 0.138806,
         "rule_flags": 21,
@@ -1514,21 +1534,21 @@
         "test_year": 2020,
         "rows_scored": 8226,
         "base_rate": 0.128009,
-        "model_pr_auc": 0.554383,
+        "model_pr_auc": 0.545681,
         "rule_pr_auc": 0.481936,
         "persistence_pr_auc": 0.128009,
         "rule_flags": 23,
         "model_same_flags_as_rule": {
           "flagged": 23,
-          "precision": 0.782609,
-          "recall": 0.017094
+          "precision": 0.652174,
+          "recall": 0.014245
         }
       },
       {
         "test_year": 2021,
         "rows_scored": 8979,
         "base_rate": 0.113598,
-        "model_pr_auc": 0.624801,
+        "model_pr_auc": 0.625237,
         "rule_pr_auc": 0.549378,
         "persistence_pr_auc": 0.113598,
         "rule_flags": 25,
@@ -1542,7 +1562,7 @@
         "test_year": 2022,
         "rows_scored": 8619,
         "base_rate": 0.122056,
-        "model_pr_auc": 0.521146,
+        "model_pr_auc": 0.523072,
         "rule_pr_auc": 0.456894,
         "persistence_pr_auc": 0.122056,
         "rule_flags": 27,
@@ -1556,7 +1576,7 @@
         "test_year": 2023,
         "rows_scored": 8518,
         "base_rate": 0.122564,
-        "model_pr_auc": 0.545189,
+        "model_pr_auc": 0.55149,
         "rule_pr_auc": 0.475616,
         "persistence_pr_auc": 0.122564,
         "rule_flags": 12,
@@ -1570,7 +1590,7 @@
         "test_year": 2024,
         "rows_scored": 7363,
         "base_rate": 0.10838,
-        "model_pr_auc": 0.632081,
+        "model_pr_auc": 0.627465,
         "rule_pr_auc": 0.574316,
         "persistence_pr_auc": 0.10838,
         "rule_flags": 13,
@@ -1581,15 +1601,15 @@
         }
       }
     ],
-    "train_years_feature_correlation_avg_volume_zeros_share": -0.161555
+    "train_years_feature_correlation_avg_volume_zeros_share": -0.161421
   },
   "challenger": {
     "split_test_start_year": 2023,
     "single_split": {
       "cutoff_session_no": 2489,
       "embargo_days": 5,
-      "train_rows": 141620,
-      "train_base_rate": 0.34791,
+      "train_rows": 141394,
+      "train_base_rate": 0.347313,
       "features": [
         "avg_volume_20d",
         "volatility_20d",
@@ -1597,30 +1617,30 @@
         "volume_zscore_60d"
       ],
       "permutation_importance_pr_auc_drop": {
-        "avg_volume_20d": 0.122826,
-        "volatility_20d": 0.002995,
-        "zeros_share_20d": 0.334254,
-        "volume_zscore_60d": 0.000142
+        "avg_volume_20d": 0.126342,
+        "volatility_20d": 0.002589,
+        "zeros_share_20d": 0.328367,
+        "volume_zscore_60d": -0.00035
       },
       "full": {
         "rows_scored": 25418,
         "base_rate": 0.374341,
-        "pr_auc": 0.916455,
+        "pr_auc": 0.916558,
         "same_flags_as_persistence": {
           "flagged": 9537,
-          "precision": 0.836951,
-          "recall": 0.838886
+          "precision": 0.836427,
+          "recall": 0.83836
         },
         "same_flags_as_rule": {
           "flagged": 4255,
-          "precision": 0.959342,
-          "recall": 0.429007
+          "precision": 0.959577,
+          "recall": 0.429112
         }
       },
       "transition": {
         "rows_scored": 15881,
         "base_rate": 0.115988,
-        "pr_auc": 0.594487,
+        "pr_auc": 0.593906,
         "same_flags_as_persistence": {
           "flagged": 0,
           "precision": 0.0,
@@ -1636,37 +1656,37 @@
     "walkforward_by_year_transition_only": [
       {
         "test_year": 2016,
-        "rows_scored": 9656,
-        "base_rate": 0.119511,
-        "model_pr_auc": 0.517104,
-        "rule_pr_auc": 0.477848,
-        "persistence_pr_auc": 0.119511,
-        "rule_flags": 25,
+        "rows_scored": 9608,
+        "base_rate": 0.118963,
+        "model_pr_auc": 0.51218,
+        "rule_pr_auc": 0.47296,
+        "persistence_pr_auc": 0.118963,
+        "rule_flags": 16,
         "model_same_flags_as_rule": {
-          "flagged": 25,
-          "precision": 0.72,
-          "recall": 0.015598
+          "flagged": 16,
+          "precision": 0.8125,
+          "recall": 0.011374
         }
       },
       {
         "test_year": 2017,
-        "rows_scored": 9543,
-        "base_rate": 0.11904,
-        "model_pr_auc": 0.469501,
-        "rule_pr_auc": 0.395287,
-        "persistence_pr_auc": 0.11904,
+        "rows_scored": 9574,
+        "base_rate": 0.118759,
+        "model_pr_auc": 0.487127,
+        "rule_pr_auc": 0.390384,
+        "persistence_pr_auc": 0.118759,
         "rule_flags": 17,
         "model_same_flags_as_rule": {
           "flagged": 17,
-          "precision": 0.764706,
-          "recall": 0.011444
+          "precision": 1.0,
+          "recall": 0.014952
         }
       },
       {
         "test_year": 2018,
         "rows_scored": 9864,
         "base_rate": 0.131184,
-        "model_pr_auc": 0.562795,
+        "model_pr_auc": 0.565109,
         "rule_pr_auc": 0.485937,
         "persistence_pr_auc": 0.131184,
         "rule_flags": 29,
@@ -1680,35 +1700,35 @@
         "test_year": 2019,
         "rows_scored": 8674,
         "base_rate": 0.138806,
-        "model_pr_auc": 0.528752,
+        "model_pr_auc": 0.529749,
         "rule_pr_auc": 0.472511,
         "persistence_pr_auc": 0.138806,
         "rule_flags": 21,
         "model_same_flags_as_rule": {
           "flagged": 21,
-          "precision": 0.904762,
-          "recall": 0.015781
+          "precision": 1.0,
+          "recall": 0.017442
         }
       },
       {
         "test_year": 2020,
         "rows_scored": 8226,
         "base_rate": 0.128009,
-        "model_pr_auc": 0.552128,
+        "model_pr_auc": 0.545464,
         "rule_pr_auc": 0.481936,
         "persistence_pr_auc": 0.128009,
         "rule_flags": 23,
         "model_same_flags_as_rule": {
           "flagged": 23,
-          "precision": 0.913043,
-          "recall": 0.019943
+          "precision": 0.869565,
+          "recall": 0.018993
         }
       },
       {
         "test_year": 2021,
         "rows_scored": 8979,
         "base_rate": 0.113598,
-        "model_pr_auc": 0.632587,
+        "model_pr_auc": 0.633005,
         "rule_pr_auc": 0.549378,
         "persistence_pr_auc": 0.113598,
         "rule_flags": 25,
@@ -1722,21 +1742,21 @@
         "test_year": 2022,
         "rows_scored": 8619,
         "base_rate": 0.122056,
-        "model_pr_auc": 0.52011,
+        "model_pr_auc": 0.518754,
         "rule_pr_auc": 0.456894,
         "persistence_pr_auc": 0.122056,
         "rule_flags": 27,
         "model_same_flags_as_rule": {
           "flagged": 27,
-          "precision": 0.851852,
-          "recall": 0.021863
+          "precision": 0.888889,
+          "recall": 0.022814
         }
       },
       {
         "test_year": 2023,
         "rows_scored": 8518,
         "base_rate": 0.122564,
-        "model_pr_auc": 0.551613,
+        "model_pr_auc": 0.550511,
         "rule_pr_auc": 0.475616,
         "persistence_pr_auc": 0.122564,
         "rule_flags": 12,
@@ -1750,7 +1770,7 @@
         "test_year": 2024,
         "rows_scored": 7363,
         "base_rate": 0.10838,
-        "model_pr_auc": 0.646103,
+        "model_pr_auc": 0.64458,
         "rule_pr_auc": 0.574316,
         "persistence_pr_auc": 0.10838,
         "rule_flags": 13,

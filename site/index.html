@@ -129,9 +129,9 @@ caption{text-align:left;font-family:var(--font-mono);font-size:.8rem;color:var(-
 <div class="card prose"><p><strong>186,596</strong> stock-session rows in the dense grid. <strong>553</strong> of those are sessions the source simply has no row for at all — not a zero, an absence. Confirming this before writing any rolling window mattered: a window function over the raw sparse table would have silently stretched "the next 5 sessions" across however many calendar gaps happen to fall in the way.</p><p>A further <strong>45,392</strong> rows are present but explicitly marked not traded (the source writes "-", never a literal 0). Both cases mean the same thing for this project: untraded.</p></div>
 <div class="table-wrap"><table><caption>The 5 stocks with the most missing sessions inside their own listed life</caption><thead><tr><th scope="col">Stock</th><th scope="col">First seen</th><th scope="col">Last seen</th><th scope="col">Sessions expected</th><th scope="col">Sessions recorded</th><th scope="col">Sessions missing</th></tr></thead><tbody>
 <tr><td>MSC</td><td>2013-01-02</td><td>2024-10-31</td><td>2,941</td><td>2,389</td><td>552</td></tr>
-<tr><td>UMME</td><td>2013-07-31</td><td>2024-10-31</td><td>2,796</td><td>2,796</td><td>0</td></tr>
-<tr><td>BOC</td><td>2013-01-02</td><td>2024-10-31</td><td>2,941</td><td>2,941</td><td>0</td></tr>
-<tr><td>UCHM</td><td>2013-01-02</td><td>2024-10-31</td><td>2,941</td><td>2,941</td><td>0</td></tr>
+<tr><td>ABSA</td><td>2013-01-02</td><td>2024-10-31</td><td>2,941</td><td>2,941</td><td>0</td></tr>
+<tr><td>ARM</td><td>2013-01-02</td><td>2024-10-31</td><td>2,941</td><td>2,941</td><td>0</td></tr>
+<tr><td>BAMB</td><td>2013-01-02</td><td>2024-10-31</td><td>2,941</td><td>2,941</td><td>0</td></tr>
 <tr><td>BAT</td><td>2013-01-02</td><td>2024-10-31</td><td>2,941</td><td>2,941</td><td>0</td></tr>
 </tbody></table></div>
 </div>
@@ -178,7 +178,7 @@ caption{text-align:left;font-family:var(--font-mono);font-size:.8rem;color:var(-
 </main>
 
 <footer class="foot wrap mono"><span>Alven Yuka &middot; <a href="https://alven-yuka.vercel.app">alven-yuka.vercel.app</a> &middot; <a href="https://github.com/alvenyuka/nse-liquidity-radar">https://github.com/alvenyuka/nse-liquidity-radar</a></span>
-<span>Figures read from outputs/results.json, built by site/build_page.py. Commit 256ac2a.</span>
+<span>Figures read from outputs/results.json, built by site/build_page.py. Commit 03749c6.</span>
 <span>Barack Wanjawa, University of Nairobi, via Mendeley Data, CC BY 4.0.</span></footer>
 </body>
 </html>
