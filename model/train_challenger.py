@@ -1,19 +1,6 @@
-"""Stage 7b: a challenger model, scored exactly the same way as model/train_model.py's
-logistic regression, so the two are a fair comparison -- same population, same single split,
-same walk-forward years, same flag-matching rules. The only thing that differs is the model
-itself: HistGradientBoostingClassifier, a gradient-boosted tree ensemble already in
-scikit-learn, picked over a tuned competition entry because this project's README is explicit
-about carrying nothing extra to maintain.
+"""Stage 7b: boosted trees, scored exactly like the logistic regression in train_model.py.
 
-Trees split on raw thresholds, so this model needs no StandardScaler (train_model.py's
-logistic regression does, because its coefficients are compared on a common scale).
-
-HistGradientBoostingClassifier has no feature_importances_, so permutation_importance (the
-same one train_model.py now reports) stands in: how much transition-set PR-AUC drops when
-one raw feature is shuffled.
-
-random_state=42, otherwise scikit-learn's defaults -- this is a baseline challenger, not a
-tuned competition entry, so no hyperparameter search.
+scikit-learn's default settings, with no tuning.
 """
 import json
 import sys
@@ -34,11 +21,7 @@ OUTPUT_PATH = PROJECT_DIR / "outputs" / "challenger_results.json"
 
 
 def build_model():
-    """HistGradientBoostingClassifier needs no scaler (see module docstring). early_stopping
-    is turned off: its default internal validation split is a random 10% slice of these rows,
-    which overlap heavily in time and by stock (rolling 20/60-day windows), not the
-    time-respecting embargoed split used everywhere else in this project -- letting it decide
-    when to stop would not be comparable to how the model is actually evaluated here."""
+    """Early stopping is off, because it would hold back random rows that overlap in time with the rest."""
     return HistGradientBoostingClassifier(random_state=42, early_stopping=False)
 
 

@@ -1,6 +1,4 @@
-"""The SQL templating (sql/template.py) is what makes settings.py's window sizes actually
-drive the SQL, instead of just describing hardcoded literals in a comment -- so it gets its
-own direct test."""
+"""The window sizes in settings.py must reach the SQL."""
 from template import render, template_values
 
 

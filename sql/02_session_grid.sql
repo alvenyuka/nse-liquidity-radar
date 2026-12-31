@@ -1,15 +1,6 @@
--- Dense per-stock session grid: one row per (stock_code, session) for every session
--- between that stock's own first and last observed trade date. This has to exist
--- before any rolling window, because raw_prices has real calendar gaps -- e.g. MSC is
--- missing 552 of the 2941 sessions inside its own 2013-2024 span (checked by comparing
--- row counts to session counts before writing this). A window function over the sparse
--- table would silently stretch "the next 5 sessions" across however many calendar weeks
--- those gaps happen to cover, which is the leakage risk this grid exists to remove.
---
--- Bounding each stock to its own first/last date (rather than the full 2013-2024
--- calendar) matters just as much: without it, a stock delisted in 2019 would show as
--- "illiquid" for every session from 2019 to 2024, which is not a liquidity signal, it is
--- the stock no longer existing.
+-- Give each share one row for every trading day between its first and last.
+-- A share can have no row on a day: Mumias Sugar (MSC) lacks 552 of 2,941. Without this, "the last 20 rows"
+-- could reach back months. The grid stops at the last date, so a delisted share is not counted as quiet.
 CREATE OR REPLACE TABLE stock_bounds AS
 SELECT stock_code, MIN(trade_date) AS first_date, MAX(trade_date) AS last_date
 FROM raw_prices

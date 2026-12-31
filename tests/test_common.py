@@ -1,5 +1,4 @@
-"""Unit tests for the small parsing helpers in clean/common.py, each one checked against a
-real quirk found in the actual source files (not a hypothetical one)."""
+"""Tests for the parsing helpers, using values from the real files."""
 import pandas as pd
 
 from common import normalise_code, parse_money_or_volume, parse_trade_date, rename_columns_case_insensitive, years_in_filename

@@ -1,0 +1,386 @@
+{
+  "days_tested": 2187,
+  "healthy_shares_per_day": 36.316872,
+  "quiet_per_day": 4.455876,
+  "base_rate": 0.122694,
+  "all_years": {
+    "5": {
+      "days_missed": {
+        "right": 0.504527,
+        "caught": 0.566136
+      },
+      "logistic_regression": {
+        "right": 0.498857,
+        "caught": 0.559774
+      },
+      "boosted_trees": {
+        "right": 0.496479,
+        "caught": 0.557106
+      }
+    },
+    "10": {
+      "days_missed": {
+        "right": 0.358893,
+        "caught": 0.805439
+      },
+      "logistic_regression": {
+        "right": 0.357522,
+        "caught": 0.80236
+      },
+      "boosted_trees": {
+        "right": 0.354733,
+        "caught": 0.796101
+      }
+    }
+  },
+  "by_year": [
+    {
+      "year": 2016,
+      "base_rate": 0.118963,
+      "5": {
+        "days_missed": {
+          "right": 0.520968,
+          "caught": 0.565179
+        },
+        "logistic_regression": {
+          "right": 0.502419,
+          "caught": 0.545057
+        },
+        "boosted_trees": {
+          "right": 0.491935,
+          "caught": 0.533683
+        }
+      },
+      "10": {
+        "days_missed": {
+          "right": 0.361694,
+          "caught": 0.784777
+        },
+        "logistic_regression": {
+          "right": 0.355645,
+          "caught": 0.771654
+        },
+        "boosted_trees": {
+          "right": 0.349597,
+          "caught": 0.75853
+        }
+      },
+      "pr_auc": {
+        "days_missed_alone": 0.47296,
+        "days_missed_then_volume": 0.543913,
+        "logistic_regression": 0.523694,
+        "boosted_trees": 0.51218
+      }
+    },
+    {
+      "year": 2017,
+      "base_rate": 0.118759,
+      "5": {
+        "days_missed": {
+          "right": 0.447737,
+          "caught": 0.478452
+        },
+        "logistic_regression": {
+          "right": 0.440329,
+          "caught": 0.470536
+        },
+        "boosted_trees": {
+          "right": 0.446091,
+          "caught": 0.476693
+        }
+      },
+      "10": {
+        "days_missed": {
+          "right": 0.339095,
+          "caught": 0.724714
+        },
+        "logistic_regression": {
+          "right": 0.337037,
+          "caught": 0.720317
+        },
+        "boosted_trees": {
+          "right": 0.327984,
+          "caught": 0.700967
+        }
+      },
+      "pr_auc": {
+        "days_missed_alone": 0.390384,
+        "days_missed_then_volume": 0.470069,
+        "logistic_regression": 0.462618,
+        "boosted_trees": 0.487127
+      }
+    },
+    {
+      "year": 2018,
+      "base_rate": 0.131184,
+      "5": {
+        "days_missed": {
+          "right": 0.5216,
+          "caught": 0.503864
+        },
+        "logistic_regression": {
+          "right": 0.5184,
+          "caught": 0.500773
+        },
+        "boosted_trees": {
+          "right": 0.52,
+          "caught": 0.502318
+        }
+      },
+      "10": {
+        "days_missed": {
+          "right": 0.3992,
+          "caught": 0.771252
+        },
+        "logistic_regression": {
+          "right": 0.3944,
+          "caught": 0.761978
+        },
+        "boosted_trees": {
+          "right": 0.3928,
+          "caught": 0.758887
+        }
+      },
+      "pr_auc": {
+        "days_missed_alone": 0.485937,
+        "days_missed_then_volume": 0.559974,
+        "logistic_regression": 0.549135,
+        "boosted_trees": 0.565109
+      }
+    },
+    {
+      "year": 2019,
+      "base_rate": 0.138806,
+      "5": {
+        "days_missed": {
+          "right": 0.5,
+          "caught": 0.519103
+        },
+        "logistic_regression": {
+          "right": 0.4968,
+          "caught": 0.515781
+        },
+        "boosted_trees": {
+          "right": 0.4824,
+          "caught": 0.500831
+        }
+      },
+      "10": {
+        "days_missed": {
+          "right": 0.3636,
+          "caught": 0.754983
+        },
+        "logistic_regression": {
+          "right": 0.368,
+          "caught": 0.76412
+        },
+        "boosted_trees": {
+          "right": 0.3672,
+          "caught": 0.762458
+        }
+      },
+      "pr_auc": {
+        "days_missed_alone": 0.472511,
+        "days_missed_then_volume": 0.55212,
+        "logistic_regression": 0.546279,
+        "boosted_trees": 0.529749
+      }
+    },
+    {
+      "year": 2020,
+      "base_rate": 0.128009,
+      "5": {
+        "days_missed": {
+          "right": 0.492857,
+          "caught": 0.589744
+        },
+        "logistic_regression": {
+          "right": 0.498413,
+          "caught": 0.596391
+        },
+        "boosted_trees": {
+          "right": 0.496032,
+          "caught": 0.593542
+        }
+      },
+      "10": {
+        "days_missed": {
+          "right": 0.357143,
+          "caught": 0.854701
+        },
+        "logistic_regression": {
+          "right": 0.350794,
+          "caught": 0.839506
+        },
+        "boosted_trees": {
+          "right": 0.351984,
+          "caught": 0.842355
+        }
+      },
+      "pr_auc": {
+        "days_missed_alone": 0.481936,
+        "days_missed_then_volume": 0.552547,
+        "logistic_regression": 0.545681,
+        "boosted_trees": 0.545464
+      }
+    },
+    {
+      "year": 2021,
+      "base_rate": 0.113598,
+      "5": {
+        "days_missed": {
+          "right": 0.5328,
+          "caught": 0.652941
+        },
+        "logistic_regression": {
+          "right": 0.5216,
+          "caught": 0.639216
+        },
+        "boosted_trees": {
+          "right": 0.5288,
+          "caught": 0.648039
+        }
+      },
+      "10": {
+        "days_missed": {
+          "right": 0.3568,
+          "caught": 0.87451
+        },
+        "logistic_regression": {
+          "right": 0.3576,
+          "caught": 0.876471
+        },
+        "boosted_trees": {
+          "right": 0.3516,
+          "caught": 0.861765
+        }
+      },
+      "pr_auc": {
+        "days_missed_alone": 0.549378,
+        "days_missed_then_volume": 0.632727,
+        "logistic_regression": 0.625237,
+        "boosted_trees": 0.633005
+      }
+    },
+    {
+      "year": 2022,
+      "base_rate": 0.122056,
+      "5": {
+        "days_missed": {
+          "right": 0.47561,
+          "caught": 0.556084
+        },
+        "logistic_regression": {
+          "right": 0.470732,
+          "caught": 0.55038
+        },
+        "boosted_trees": {
+          "right": 0.463415,
+          "caught": 0.541825
+        }
+      },
+      "10": {
+        "days_missed": {
+          "right": 0.35122,
+          "caught": 0.821293
+        },
+        "logistic_regression": {
+          "right": 0.352033,
+          "caught": 0.823194
+        },
+        "boosted_trees": {
+          "right": 0.347561,
+          "caught": 0.812738
+        }
+      },
+      "pr_auc": {
+        "days_missed_alone": 0.456894,
+        "days_missed_then_volume": 0.525219,
+        "logistic_regression": 0.523072,
+        "boosted_trees": 0.518754
+      }
+    },
+    {
+      "year": 2023,
+      "base_rate": 0.122564,
+      "5": {
+        "days_missed": {
+          "right": 0.506996,
+          "caught": 0.590038
+        },
+        "logistic_regression": {
+          "right": 0.506996,
+          "caught": 0.590038
+        },
+        "boosted_trees": {
+          "right": 0.510288,
+          "caught": 0.59387
+        }
+      },
+      "10": {
+        "days_missed": {
+          "right": 0.335391,
+          "caught": 0.780651
+        },
+        "logistic_regression": {
+          "right": 0.337037,
+          "caught": 0.784483
+        },
+        "boosted_trees": {
+          "right": 0.340329,
+          "caught": 0.792146
+        }
+      },
+      "pr_auc": {
+        "days_missed_alone": 0.475616,
+        "days_missed_then_volume": 0.547667,
+        "logistic_regression": 0.55149,
+        "boosted_trees": 0.550511
+      }
+    },
+    {
+      "year": 2024,
+      "base_rate": 0.10838,
+      "5": {
+        "days_missed": {
+          "right": 0.548293,
+          "caught": 0.704261
+        },
+        "logistic_regression": {
+          "right": 0.539512,
+          "caught": 0.692982
+        },
+        "boosted_trees": {
+          "right": 0.534634,
+          "caught": 0.686717
+        }
+      },
+      "10": {
+        "days_missed": {
+          "right": 0.365854,
+          "caught": 0.93985
+        },
+        "logistic_regression": {
+          "right": 0.365366,
+          "caught": 0.938596
+        },
+        "boosted_trees": {
+          "right": 0.363902,
+          "caught": 0.934837
+        }
+      },
+      "pr_auc": {
+        "days_missed_alone": 0.574316,
+        "days_missed_then_volume": 0.640593,
+        "logistic_regression": 0.627465,
+        "boosted_trees": 0.64458
+      }
+    }
+  ],
+  "pr_auc_all_years": {
+    "days_missed_alone": 0.477765,
+    "days_missed_then_volume": 0.552354,
+    "logistic_regression": 0.542502,
+    "boosted_trees": 0.547646
+  }
+}

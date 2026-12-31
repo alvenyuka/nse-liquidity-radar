@@ -1,7 +1,4 @@
--- The analysis mart: one row per (stock, session) with every feature, both labels, and
--- the stock's sector for grouping only (sector is never a model input -- it is static,
--- so it carries no day-to-day signal, and a sector or stock dummy would just memorise
--- which names are already known to be thin rather than generalise).
+-- One row for each share and day, with the clues, the answer and the sector. Sector is not used by the models.
 CREATE OR REPLACE TABLE mart_features_labels AS
 SELECT
     f.stock_code,
@@ -27,10 +24,7 @@ LEFT JOIN raw_sectors AS sec
     ON sec.stock_code = f.stock_code
 ORDER BY f.stock_code, f.session_no;
 
--- The most recent row actually on record for each stock (not necessarily the exchange's
--- latest session, since some names stopped trading earlier). This is what the site's
--- watchlist shows: the current reading, not the forward label, which by definition is
--- never known yet for the last 5 sessions of the whole archive.
+-- The latest row of each share. Some shares stopped trading before the data ends.
 CREATE OR REPLACE TABLE mart_latest_watchlist AS
 SELECT m.*
 FROM mart_features_labels AS m

@@ -1,34 +1,7 @@
-"""Stage 7: a logistic regression that flags stocks sliding into illiquidity, scored
-against the two baselines in baseline/rule_of_thumb.py.
+"""Stage 7: a logistic regression, scored on the same rows as the simple guesses.
 
-Same population and the same test period as the baseline (SPLIT_TEST_START_YEAR, with an
-EMBARGO_DAYS gap between the end of training and the start of testing, because the forward
-label looks 5 sessions ahead -- without the gap, the last few training rows' labels would
-reach into days the test period is supposed to be judging).
-
-Scored on both populations, same as the baseline:
-  full        every row with a valid label.
-  transition  only rows not already illiquid today (currently_liquid = 1) -- the honest
-              headline, because persistence cannot even be defined usefully here.
-
-Two ways to flag from the model's probability, since a fixed 0.5 cutoff is a poor fit for a
-rare label: "same_flags_as_persistence" and "same_flags_as_rule" each take the model's
-highest-probability rows, up to the exact count that baseline flagged on the same test rows
--- a like-for-like comparison, not a threshold picked after seeing the test outcomes.
-
-A second run below walks forward one year at a time (WALKFORWARD_FIRST_TEST_YEAR to
-WALKFORWARD_LAST_TEST_YEAR), refitting the model on an expanding window each time, scored
-only on the transition population -- the single 2023-2024 split is one market regime; the
-walk-forward table is the real evidence of whether the model holds up across years.
-
-The logistic regression's own coefficients are standardised but not comparable across
-features: avg_volume_20d is heavy-tailed, zeros_share_20d is bounded [0, 1], so a standard
-deviation means something different for each. permutation_importance_by_feature below
-answers the same "which feature actually drives the separation" question in a way that is
-scale-invariant -- it shuffles one raw feature at a time and reports how much PR-AUC drops,
-which is comparable across features regardless of their original scale. run_single_split and
-run_walkforward also take a build_model_fn, so model/train_challenger.py can reuse this same
-split and scoring logic with a different model.
+It trains on the years before 2023 and is tested on 2023 to 2024, then again for each year from 2016.
+The 5 days before each test period are left out of training, because their answers fall inside it.
 """
 import json
 import sys
@@ -79,10 +52,7 @@ def load_population():
 
 
 def build_model():
-    """An unfitted scaler+logistic-regression pipeline. Bundled into one pipeline (rather
-    than returned as a separate scaler and model) so permutation_importance can call it
-    directly on the raw, unscaled feature columns -- it does its own scaling internally,
-    exactly as it will on new data."""
+    """Scale the clues, then fit a logistic regression."""
     return Pipeline([("scaler", StandardScaler()), ("model", LogisticRegression(max_iter=1000))])
 
 
@@ -91,9 +61,7 @@ def predict_probability(model, rows):
 
 
 def logistic_regression_diagnostics(model):
-    """Standardised coefficients from the fitted pipeline's logistic regression step -- kept
-    for continuity with earlier runs. Not comparable across features (see module docstring);
-    permutation_importance_by_feature below is scale-invariant, so it is comparable."""
+    """The weight of each clue. Not comparable between clues; permutation_importance_by_feature is."""
     coefficients = {}
     for name, value in zip(FEATURE_COLUMNS, model.named_steps["model"].coef_[0]):
         coefficients[name] = float(value)
@@ -101,9 +69,7 @@ def logistic_regression_diagnostics(model):
 
 
 def permutation_importance_by_feature(model, transition_test):
-    """Mean drop in transition-set PR-AUC when one raw feature's values are shuffled, holding
-    the rest fixed -- scale-invariant, so it can be compared across avg_volume_20d (heavy-
-    tailed) and zeros_share_20d (bounded [0, 1]) directly."""
+    """How far PR-AUC falls on healthy shares when one clue is shuffled (average of 20 shuffles)."""
     outcome = permutation_importance(
         model, transition_test[FEATURE_COLUMNS], transition_test["is_illiquid_next_5d"],
         scoring="average_precision", n_repeats=20, random_state=42,
@@ -115,8 +81,7 @@ def permutation_importance_by_feature(model, transition_test):
 
 
 def flag_top_n(probability, n):
-    """The n highest-probability rows flagged, the rest not -- a like-for-like comparison
-    with a baseline that flagged exactly n rows on the same test set."""
+    """Mark the n rows with the highest probability."""
     flags = np.zeros(len(probability), dtype=bool)
     if n > 0:
         top_indices = np.argsort(-probability)[:n]
@@ -147,10 +112,7 @@ def score_population(test_rows, probability):
 
 
 def run_single_split(population, build_model_fn=build_model, extra_diagnostics_fn=logistic_regression_diagnostics):
-    """The headline split: train on everything before the embargo, test on SPLIT_TEST_START_YEAR
-    onward. build_model_fn and extra_diagnostics_fn let model/train_challenger.py reuse this same
-    split and scoring logic for a different model -- only the model-fitting step and its own
-    diagnostics differ."""
+    """Train before 2023, test on 2023 to 2024. train_challenger.py passes in its own model."""
     test_rows_all_years = population.loc[population["trade_year"] >= SPLIT_TEST_START_YEAR]
     cutoff_session = int(test_rows_all_years["session_no"].min())
     embargo_end = cutoff_session - EMBARGO_DAYS - 1
@@ -180,8 +142,7 @@ def run_single_split(population, build_model_fn=build_model, extra_diagnostics_f
 
 
 def run_walkforward(population, build_model_fn=build_model):
-    """One row per test year: train on every session strictly before that year (minus the
-    embargo), test on that year alone, scored on the transition population only."""
+    """One row for each test year, trained only on earlier years and scored on healthy shares."""
     rows = []
     for test_year in range(WALKFORWARD_FIRST_TEST_YEAR, WALKFORWARD_LAST_TEST_YEAR + 1):
         test_year_rows = population.loc[population["trade_year"] == test_year]
@@ -218,10 +179,7 @@ def run_walkforward(population, build_model_fn=build_model):
 
 
 def train_years_feature_correlation(population):
-    """Pearson correlation between avg_volume_20d and zeros_share_20d on train years only
-    (before SPLIT_TEST_START_YEAR) -- backs the README/METHODOLOGY claim that the two
-    features carrying most of the logistic regression's weight are only weakly correlated,
-    so neither coefficient is just restating the other."""
+    """Correlation between average volume and days missed, before 2023."""
     train_rows = population.loc[population["trade_year"] < SPLIT_TEST_START_YEAR]
     return float(train_rows["avg_volume_20d"].corr(train_rows["zeros_share_20d"]))
 

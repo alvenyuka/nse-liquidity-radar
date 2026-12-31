@@ -1,8 +1,4 @@
-"""Stage 8: collect every headline figure into outputs/results.json.
-
-The README and the site quote only numbers from this file, so a number can never drift
-from what the pipeline actually produced.
-"""
+"""Stage 8: collect every figure into outputs/results.json."""
 import json
 import sys
 from pathlib import Path
@@ -120,7 +116,8 @@ def main():
 
     connection.close()
 
-    # 6. The baseline, the model and its challenger
+    # 6. The daily list, the baseline and the two models
+    results["short_list"] = json.loads((OUTPUT_DIR / "short_list_results.json").read_text())
     results["baseline"] = json.loads((OUTPUT_DIR / "baseline_results.json").read_text())
     results["model"] = json.loads((OUTPUT_DIR / "model_results.json").read_text())
     results["challenger"] = json.loads((OUTPUT_DIR / "challenger_results.json").read_text())

@@ -45,8 +45,7 @@ def find_sector_files():
 
 
 def parse_money_or_volume(text_column):
-    """'3,200' -> 3200.0, '6.25%' -> 6.25, '-' or blank -> NaN. The source uses '-' for
-    not-traded cells and writes Change% with a literal '%' suffix."""
+    """'3,200' becomes 3200, '6.25%' becomes 6.25, and a dash or blank becomes empty."""
     cleaned = text_column.astype("string").str.strip()
     cleaned = cleaned.str.replace(",", "", regex=False)
     cleaned = cleaned.str.replace("%", "", regex=False)
@@ -55,24 +54,17 @@ def parse_money_or_volume(text_column):
 
 
 def parse_trade_date(text_column):
-    """'4-Jan-13', '04-Jan-21', '3-Jan-22' and '03-Jan-2023' all appear across the 12 source
-    files: day not always zero-padded, year sometimes 2-digit and sometimes 4-digit (checked by
-    sampling each file's DATE column before writing this). 'mixed' lets pandas infer each
-    row's own format rather than forcing one pattern that only some files match."""
+    """Dates are written several ways: 4-Jan-13, 04-Jan-21 and 03-Jan-2023."""
     return pd.to_datetime(text_column.astype("string").str.strip(), format="mixed", dayfirst=True)
 
 
 def normalise_code(text_column):
-    """Stock codes compared later must match on case and stray spaces."""
+    """Remove stray spaces and use capital letters."""
     return text_column.astype("string").str.strip().str.upper()
 
 
 def rename_columns_case_insensitive(table, normalised_to_internal):
-    """Map raw headers to internal names regardless of case or stray spacing.
-
-    The source schema drifted: files from 2013-2021 use 'DATE'/'CODE'/'NAME'/'Adjust', files
-    from 2022 onward use 'Date'/'Code'/'Name'/'Adjusted Price' -- same meaning, different case
-    (confirmed by comparing one file's columns from each era before writing this)."""
+    """Match column names whatever their capital letters: 2013 has DATE, 2022 has Date."""
     rename_map = {}
     for raw_name in table.columns:
         key = raw_name.strip().lower()

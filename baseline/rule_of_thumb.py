@@ -1,21 +1,9 @@
-"""Stage 6: two baselines, scored on the test period only, before any model is fit.
+"""Stage 6: score two simple guesses on 2023 to 2024, before any model.
 
-persistence   flag = trailing_illiquid_5 (was this stock untraded on any of the last 5
-              sessions?). The naive "today's regime is tomorrow's" guess -- and the one a
-              model actually has to beat, because is_illiquid_next_5d and trailing_illiquid_5
-              overlap heavily by construction (see docs/METHODOLOGY.md).
-zeros_rule    flag = zeros_share_20d >= RULE_ZEROS_SHARE_THRESHOLD (untraded at least half
-              of the last 20 sessions). Fixed in advance, not fit to the data. Named for the
-              zeros_share_20d feature it thresholds, not to be confused with volume_zscore_60d.
+persistence   a share that missed a day in the last 5 will miss one in the next 5
+zeros_rule    a share that missed at least half of the last 20 days will miss one in the next 5
 
-Both are scored on two populations of the same test rows:
-  full        every row with a valid forward label and complete features.
-  transition  the harder, honest headline: only rows that are NOT already illiquid today
-              (currently_liquid = 1). Persistence trivially scores well on "full" because
-              most already-illiquid stocks stay illiquid; "transition" asks the real
-              question -- which of today's liquid names turns illiquid next.
-
-Accuracy is not reported: a rule that flags nothing can still score well on it.
+"full" scores every share. "transition" scores only healthy shares, which traded on each of the last 5 days.
 """
 import json
 import sys
@@ -37,7 +25,7 @@ OUTPUT_PATH = PROJECT_DIR / "outputs" / "baseline_results.json"
 
 
 def load_population():
-    """Every (stock, session) with a complete feature set and a known forward label."""
+    """Every share and day with all four clues and a known answer."""
     connection = duckdb.connect(str(DB_PATH), read_only=True)
     population = connection.execute(
         """
@@ -59,9 +47,7 @@ def load_population():
 
 
 def test_cutoff_session(population):
-    """The first session_no belonging to SPLIT_TEST_START_YEAR -- everything from here on
-    is the test period; the embargo removes the EMBARGO_DAYS sessions just before it from
-    training, so no training row's forward label reaches into the test period."""
+    """The first trading day of the test period."""
     test_rows = population.loc[population["trade_year"] >= SPLIT_TEST_START_YEAR]
     return int(test_rows["session_no"].min())
 

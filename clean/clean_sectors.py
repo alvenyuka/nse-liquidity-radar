@@ -1,11 +1,4 @@
-"""Cleaning rules for the sector-lookup table (one row per stock code).
-
-The NSE's own listed universe changes over time (the sector files grow from 64 codes in 2013
-to 75 in 2023-2024 as names list, delist or get renamed). This project does not try to
-reconstruct that history: it keeps one canonical sector and name per code, taken from the most
-recent sector file that mentions it, and only reports how many codes changed sector along the
-way. Sector is used for grouping on the report and site, never as a model feature (a sector
-is static and carries no day-to-day signal)."""
+"""Cleaning rules for the sector list: one row for each share, from the most recent file."""
 import pandas as pd
 
 from common import find_sector_files, normalise_code, rename_columns_case_insensitive
@@ -117,8 +110,7 @@ def keep_most_recent_per_code(combined):
 
 
 def count_sector_changes(combined):
-    """How many codes were filed under more than one sector across the years -- informational
-    only, the canonical table above already picked the most recent one."""
+    """Log how many shares changed sector over the years. Nothing is changed here."""
     sectors_per_code = combined.groupby("stock_code")["sector"].nunique()
     changed = int((sectors_per_code > 1).sum())
     log_rule(TABLE, "count_sector_changes", len(combined), len(combined),

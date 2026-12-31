@@ -1,18 +1,7 @@
-"""Constants shared by every stage, so a number is never typed twice and checked against itself.
+"""Settings shared by every stage.
 
-Decisions recorded here (see docs/METHODOLOGY.md for the reasoning):
-- Illiquid day = zero traded volume. A session a stock does not appear in at all is also
-  untraded: the dense session grid (sql/02_session_grid.sql) LEFT JOINs onto it, so a missing
-  row's volume comes through as SQL NULL, and sql/03_features.sql's is_untraded flag treats
-  NULL the same as volume <= 0. How often this actually happens, per stock, is reported in
-  outputs/results.json's "coverage" and "most_incomplete_stocks" sections (not a separate
-  check file -- it is a fact to report, not a pass/fail assertion).
-- The forward label looks at the next FORWARD_WINDOW_DAYS sessions, never the current one.
-- Rolling features use the trailing SHORT_WINDOW_DAYS / LONG_WINDOW_DAYS sessions including today,
-  because today's close is known at the moment the signal would be used (end of day t, acted on at
-  the open of t+1 -- see docs/METHODOLOGY.md).
-- A 5-session gap sits between the end of training and the start of testing in every split, so no
-  training row's forward label reaches into the test period.
+A day counts as "no trade" when volume is missing or 0.
+Clues use the last 20 or 60 trading days, today included. The answer looks at the next 5, today left out.
 """
 from datetime import date
 
@@ -39,7 +28,8 @@ LATEST_VALID_DATE = date(LAST_FILE_MONTH[0], LAST_FILE_MONTH[1], 31)
 
 FEATURE_COLUMNS = ["avg_volume_20d", "volatility_20d", "zeros_share_20d", "volume_zscore_60d"]
 
-# The rule-of-thumb baseline: flag a stock whose last 20 sessions were untraded at least
-# half the time. Fixed in advance as an interpretable round number ("untraded half the
-# month"), not fit to the data -- see docs/METHODOLOGY.md.
+# The fixed rule: warn when at least half of the last 20 days had no trade
 RULE_ZEROS_SHARE_THRESHOLD = 0.5
+
+# How many shares the daily list holds: 5 for a quick look, 10 to catch more
+LIST_SIZES = [5, 10]
