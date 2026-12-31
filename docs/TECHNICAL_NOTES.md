@@ -57,7 +57,7 @@ One missed day can count as a quiet case on up to five days in a row, and the sa
 
 ![Line chart of the ranking score by year: the count with ties broken by volume and both models stay close together, and the count with ties broken at random is lower every year](../figures/walkforward_chart.png)
 
-Each year is scored by models trained only on earlier years, on healthy shares. The 5 trading days before each test year are left out of training, because their answers fall inside it. The count, with ties broken by volume, beats the logistic regression in 8 of 9 years and the boosted trees in 4 of 9.
+The models train on all shares from earlier years and are scored on healthy shares only. The 5 trading days before each test year are left out of training, because their answers fall inside it. The count, with ties broken by volume, beats the logistic regression in 8 of 9 years and the boosted trees in 4 of 9.
 
 | Method, all nine years | PR-AUC |
 |---|---:|

@@ -303,7 +303,7 @@ A list of 5 catches 57% of the cases and is right half the time, against 14% for
 third of its names go quiet.
 
 Last year's count does almost as well, and slightly better for a list of 10. So much of the warning is simply knowing which shares are
-always thin. Recent days add a little to that.
+always thin. Recent days add a little for a list of 5, and nothing for a list of 10.
 
 The result holds up over time: in the worst year, 2017, a list of 5 still catches 48%.
 
@@ -314,7 +314,10 @@ picks = short_list.pick_list(healthy, "days_missed", 5)
 quiet = healthy[healthy["is_illiquid_next_5d"] == 1].copy()
 quiet["on_list"] = quiet.index.isin(picks.index)
 print("Quiet cases with no missed day in the last 20:", f"{(quiet['days_missed'] == 0).mean():.0%}")
-print("Of those, on the list:", f"{quiet.loc[quiet['days_missed'] == 0, 'on_list'].mean():.0%}")
+print("Of those, on the list of 5:", f"{quiet.loc[quiet['days_missed'] == 0, 'on_list'].mean():.0%}")
+ten_picks = short_list.pick_list(healthy, "days_missed", 10)
+no_warning = quiet[quiet["days_missed"] == 0]
+print("Of those, on the list of 10:", f"{no_warning.index.isin(ten_picks.index).mean():.0%}")
 
 # Count how many of the next 5 days had no trade
 every_day = connection.execute("SELECT stock_code, session_no, is_untraded FROM mart_features_labels ORDER BY 1, 2").df()
@@ -353,7 +356,7 @@ Counting missed days is enough. It needs no model, anyone can check it by hand, 
 What to keep in mind:
 
 - "Quiet" is a low bar. Most cases are a single day without a trade, not weeks.
-- Shares with no missed day in the last 20 give no warning, and the list rarely has them.
+- Shares with no missed day in the last 20 give no warning, and the list of 5 almost never has them.
 - It does not say what price you would get, or why a share stops trading.
 - The same few thin shares come up again and again, so 2,187 daily lists are not 2,187 separate tests. Last year's record finds most of them.
 """)

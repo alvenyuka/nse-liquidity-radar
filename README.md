@@ -59,8 +59,9 @@ The [notebook](https://nbviewer.org/github/alvenyuka/nse-liquidity-radar/blob/ma
 ## Limits
 
 - "Quiet" is a low bar. In two thirds of the cases the share missed just one of the next 5 days.
-- A share with no missed day in the last 20 gives no warning. That is about a quarter of the cases, and the list almost never has them.
+- A share with no missed day in the last 20 gives no warning. That is about a quarter of the cases. The list of 5 almost never has them, and the list of 10 has about a quarter of them.
 - I got the idea of counting from a chart of 2013 to 2022, and chose volume for the ties after an earlier test on 2023 and 2024. Those years are also in the results above, so the count's small lead over the models could be luck.
+- One missed day can count as a case on up to five days in a row, so the cases are not all separate events.
 - The data stops on 31 October 2024. This is a study of the past, not a live service or investment advice.
 
 ## Run it yourself
