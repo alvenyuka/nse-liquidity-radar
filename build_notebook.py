@@ -80,7 +80,7 @@ is_index = prices["stock_code"].str.startswith("^").fillna(False)
 wrong_year = prices["trade_date"].notna() & (prices["trade_date"].dt.year != prices["intended_year"])
 print("Rows:", len(prices))
 print("No code or no date:", (prices["stock_code"].isna() | prices["trade_date"].isna()).sum())
-print("Market indices, not companies:", is_index.sum())
+print("Rows for market indices:", is_index.sum())
 print("Same share, same day, twice:", prices[~is_index].dropna(subset=["trade_date"]).duplicated(["stock_code", "trade_date"]).sum())
 print("Date outside the file's own year:", wrong_year.sum())
 print("Volume written as 0:", (prices["volume"] == 0).sum())
@@ -141,7 +141,7 @@ connection.execute(\"\"\"
     FROM session_grid AS g
     LEFT JOIN raw_prices AS p ON p.stock_code = g.stock_code AND p.trade_date = g.trade_date
     GROUP BY g.stock_code
-    ORDER BY missing_rows DESC
+    ORDER BY missing_rows DESC, g.stock_code
     LIMIT 3
 \"\"\").df()
 """)
@@ -160,12 +160,12 @@ run_sql("05_marts.sql")
 connection.execute(\"\"\"
     SELECT stock_code, trade_date, volume, zeros_share_20d, avg_volume_20d, currently_liquid, is_illiquid_next_5d
     FROM mart_features_labels
-    WHERE stock_code = 'LBTY' AND trade_date BETWEEN '2024-09-02' AND '2024-09-20'
+    WHERE stock_code = 'LBTY' AND trade_date BETWEEN '2024-09-02' AND '2024-09-30'
     ORDER BY trade_date
 \"\"\").df()
 """)
 md("""
-I check the answer column by eye. `is_illiquid_next_5d` should be 1 when any of the 5 rows below it has no volume. The same rule is
+I check the answer column by eye, down to 23 September. `is_illiquid_next_5d` should be 1 when any of the 5 rows below it has no volume. The same rule is
 tested on 14 made-up days in `tests/test_label_logic.py`, because one day out would let the future leak in.
 """)
 code("""
@@ -205,19 +205,19 @@ plt.show()
 """)
 md("""
 One missed day in the last month raises the risk from about 4% to 25%. After six or more it is 75%. That suggests a very simple method:
-**sort healthy shares by days missed.** Many shares tie, so I put the ones that usually trade less first.
+**count the missed days and put the highest first.** Many shares tie, so I put the ones that usually trade less first.
 """)
 
 # ---------------------------------------------------------------- 5
 md("""
-## 5. Does a model beat the simple sort?
+## 5. Does a model beat the count?
 
 I try a logistic regression, which adds up the four clues with a weight for each, and boosted trees, which can pick up more complicated
 patterns. For each year from 2016 to 2024, they learn only from earlier years. I also leave out the 5 days before each test year, because
 their answers fall inside it.
 
 The score is PR-AUC. It goes up when the shares that went quiet are near the top of the ranking. A perfect ranking scores 1, and a random
-one scores about 0.12 here.
+one scores about 0.12 here. I also score each share's missed days in the calendar year before, to see whether recent days matter at all.
 """)
 code("""
 population = short_list.load_population()
@@ -231,23 +231,26 @@ for year, rows in healthy.groupby("trade_year"):
     scores[int(year)] = short_list.pr_auc_table(rows)
 scores["All years"] = short_list.pr_auc_table(healthy)
 scores = pd.DataFrame(scores).T
-scores.columns = ["Sort, ties left in", "Sort, ties by volume", "Logistic regression", "Boosted trees"]
+scores.columns = ["Count, ties left in", "Count, ties at random", "Count, ties by volume", "Last year's count",
+                  "Logistic regression", "Boosted trees"]
 scores.round(3)
 """)
 code("""
 yearly = scores.drop(index="All years")
-sort_score = yearly["Sort, ties by volume"]
-print("Years the sort beats the logistic regression:", (sort_score > yearly["Logistic regression"]).sum(), "of 9")
-print("Years the sort beats the boosted trees:", (sort_score > yearly["Boosted trees"]).sum(), "of 9")
-print("Years both models beat the sort with ties left in:",
-      (yearly[["Logistic regression", "Boosted trees"]].min(axis=1) > yearly["Sort, ties left in"]).sum(), "of 9")
+count_score = yearly["Count, ties by volume"]
+print("Years the count beats the logistic regression:", (count_score > yearly["Logistic regression"]).sum(), "of 9")
+print("Years the count beats the boosted trees:", (count_score > yearly["Boosted trees"]).sum(), "of 9")
+print("Years both models beat the count with ties left in:",
+      (yearly[["Logistic regression", "Boosted trees"]].min(axis=1) > yearly["Count, ties left in"]).sum(), "of 9")
 """)
 md("""
-I first compared the models with the sort in the first column, and thought they had won every year. They had only won the ties. Once I
-break ties by volume, the sort does as well as either model, with nothing to train.
+I first compared the models with the count in the first column, and thought they had won every year. But PR-AUC marks tied shares down.
+Breaking the ties at random closes part of the gap, and breaking them by volume closes the rest. The count then does as well as either
+model, with nothing to train.
 
-One caution: I chose volume for the ties after an earlier test, which included 2023 and 2024, showed it was the second most useful clue.
-So the sort's small lead is not proof that it is better, only that the models add nothing I can see.
+One caution: the idea of counting came from the 2013 to 2022 chart above, and I chose volume for the ties after an earlier test on 2023
+and 2024. Those years are in this table too. So the count's small lead is not proof that it is better, only that the models add nothing I
+can see.
 """)
 
 # ---------------------------------------------------------------- 6
@@ -262,9 +265,13 @@ days = healthy["session_no"].nunique()
 print(f"{days:,} days tested")
 print(f"On a typical day: {len(healthy) / days:.0f} healthy shares, {healthy['is_illiquid_next_5d'].sum() / days:.1f} about to go quiet")
 
-names = {"days_missed": "Simple sort", "logistic_regression": "Logistic regression", "boosted_trees": "Boosted trees"}
+names = {"days_missed": "Count of missed days", "last_year": "Last year's count",
+         "logistic_regression": "Logistic regression", "boosted_trees": "Boosted trees"}
 rows = []
 for size in [5, 10]:
+    score = short_list.score_random_list(healthy, size)
+    rows.append({"List of": size, "Method": "Random pick", "On the list and went quiet, %": score["right"] * 100,
+                 "Of all that went quiet, on the list, %": score["caught"] * 100})
     for method, name in names.items():
         score = short_list.score_list(healthy, short_list.pick_list(healthy, method, size))
         rows.append({"List of": size, "Method": name, "On the list and went quiet, %": score["right"] * 100,
@@ -292,7 +299,12 @@ plt.show()
 by_year.round(1).T
 """)
 md("""
-A list of 5 catches 57% of the cases and is right half the time. A list of 10 catches 81%, but only about a third of its names go quiet.
+A list of 5 catches 57% of the cases and is right half the time, against 14% for a random pick. A list of 10 catches 81%, but only about a
+third of its names go quiet.
+
+Last year's count does almost as well, and slightly better for a list of 10. So much of the warning is simply knowing which shares are
+always thin. Recent days add a little to that.
+
 The result holds up over time: in the worst year, 2017, a list of 5 still catches 48%.
 
 What does it miss, and how bad is "quiet"?
@@ -343,7 +355,7 @@ What to keep in mind:
 - "Quiet" is a low bar. Most cases are a single day without a trade, not weeks.
 - Shares with no missed day in the last 20 give no warning, and the list rarely has them.
 - It does not say what price you would get, or why a share stops trading.
-- The same few thin shares come up again and again, so 2,187 daily lists are not 2,187 separate tests.
+- The same few thin shares come up again and again, so 2,187 daily lists are not 2,187 separate tests. Last year's record finds most of them.
 """)
 code("""
 saved = json.loads((PROJECT_DIR / "outputs" / "short_list_results.json").read_text())

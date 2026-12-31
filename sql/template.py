@@ -15,8 +15,7 @@ def template_values():
         "LONG_WINDOW_DAYS": LONG_WINDOW_DAYS,
         "SHORT_WINDOW_MINUS_1": SHORT_WINDOW_DAYS - 1,  # a 20-day window's ROWS BETWEEN n PRECEDING
         "LONG_WINDOW_MINUS_1": LONG_WINDOW_DAYS - 1,
-        # The trailing "currently illiquid" window looks back the same number of sessions the
-        # forward label looks ahead, by design (sql/04_labels.sql explains why).
+        # Look back as many days as the answer looks ahead
         "TRAILING_WINDOW_MINUS_1": FORWARD_WINDOW_DAYS - 1,
         "FORWARD_WINDOW_DAYS": FORWARD_WINDOW_DAYS,
         "EMBARGO_DAYS": EMBARGO_DAYS,

@@ -2,7 +2,7 @@
 
 short_list_chart.png    how many of the shares that went quiet were on the daily list, by year
 missed_days_chart.png   how often a healthy share goes quiet, by days missed in the last 20 (before 2023)
-walkforward_chart.png   ranking score of the simple sort and both models, by year
+walkforward_chart.png   ranking score of the count and both models, by year
 permutation_chart.png   how much each model's score falls when one clue is shuffled
 """
 import json
@@ -102,10 +102,10 @@ def make_missed_days_chart():
 def make_walkforward_chart():
     rows = read_json("short_list_results.json")["by_year"]
     lines = [
-        ("days_missed_then_volume", "Simple sort, ties broken by volume", BLUE, "o", "-"),
+        ("days_missed_then_volume", "Count, ties broken by volume", BLUE, "o", "-"),
         ("logistic_regression", "Logistic regression", ORANGE, "s", "--"),
         ("boosted_trees", "Boosted trees", GREY, "^", "--"),
-        ("days_missed_alone", "Simple sort, ties left in", LIGHT_BLUE, "o", ":"),
+        ("days_missed_random_ties", "Count, ties broken at random", LIGHT_BLUE, "o", ":"),
     ]
     years = []
     for row in rows:
@@ -119,7 +119,7 @@ def make_walkforward_chart():
         axis.plot(years, scores, marker=marker, linestyle=style, color=color, label=label)
     axis.set_ylabel("Ranking score (PR-AUC)")
     axis.set_ylim(0.3, 0.7)
-    axis.set_title("The simple sort keeps up with both models", loc="left", fontsize=11.5)
+    axis.set_title("The count keeps up with both models", loc="left", fontsize=11.5)
     axis.spines[["top", "right"]].set_visible(False)
     axis.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=2)
     save(figure, "walkforward_chart.png")

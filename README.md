@@ -2,7 +2,7 @@
 
 Some shares on the Nairobi Securities Exchange go days without a single trade. If you own one, you may want your money back and find nobody buying. I used 12 years of daily prices to see whether a share gives a warning before that happens.
 
-It does, and you can spot it by counting. A list of just 5 shares, made at the end of each trading day, held **57%** of the shares that were about to miss a day of trading. Half of the names on it went on to do so.
+It does, and you can spot it by counting. I looked at shares that had traded every day that week, and made a list of just 5 at the end of each day. The list held **57%** of the cases where one was about to miss a day. Five names picked at random would hold 14%.
 
 [![tests](https://github.com/alvenyuka/nse-liquidity-radar/actions/workflows/test.yml/badge.svg)](https://github.com/alvenyuka/nse-liquidity-radar/actions/workflows/test.yml)
 
@@ -14,34 +14,35 @@ It does, and you can spot it by counting. A list of just 5 shares, made at the e
 2. Count how many of the last 20 trading days each one missed.
 3. Put the most missed days at the top. Where shares tie, put the one that usually trades less first.
 
-On a typical day there are 36 healthy shares, and 4 or 5 of them will miss at least one of the next 5 days. Even one missed day in the past month is a warning:
+On a typical day there are 36 healthy shares, and 4 or 5 of them will miss at least one of the next 5 days. Even one missed day in the past month is a warning. This chart uses 2013 to 2022:
 
 ![Bar chart. A healthy share with no missed day in the last 20 misses one in the next 5 about 4% of the time. With one missed day it is 25%, and with six or more it is 75%](figures/missed_days_chart.png)
 
-A longer list of 10 catches more, 81%, but only about a third of its names go quiet.
+Half of the names on the list of 5 went quiet. A longer list of 10 catches more, 81%, but only about a third of its names go quiet.
 
-## The model I did not need
+## The models I did not need
 
-I trained two machine learning models on four clues, testing each year from 2016 to 2024 with only earlier years to learn from. Both beat my simple count in all nine years, and I first reported that as a win.
+I trained two machine learning models on four clues, testing each year from 2016 to 2024 with only earlier years to learn from. I also checked two easier ways of picking the names:
 
-Then I looked closer. Many shares have the same number of missed days, and I had left those ties unbroken. Once I broke them by trading volume, the count did as well as the models:
-
-| Method | Ranking score | Caught by a list of 5 |
+| How the names are picked | Caught by a list of 5 | Caught by a list of 10 |
 |---|---:|---:|
-| Count of missed days, ties left in | 0.478 | |
-| Count of missed days, ties broken by volume | 0.552 | 57% |
-| Logistic regression | 0.543 | 56% |
-| Boosted trees | 0.548 | 56% |
+| At random | 14% | 27% |
+| Most missed days last year | 55% | 83% |
+| **Most missed days in the last 20** | **57%** | **81%** |
+| Logistic regression | 56% | 80% |
+| Boosted trees | 56% | 80% |
 
-*The ranking score is PR-AUC. A perfect ranking scores 1, and a random one about 0.12.*
+**The models add nothing.** At first I thought they did, because both beat my count in all nine years on a ranking score. But many shares have the same number of missed days, and I had left those ties unbroken, which lowers the score. Once I broke them by trading volume, the lead was gone.
+
+**Much of the warning is old news.** Last year's record does almost as well, because the same few shares trade thinly year after year. The recent count catches slightly more with a list of 5, and slightly less with a list of 10.
 
 So I would use the count. Anyone can check it by hand, and there is nothing to retrain.
 
 ## Problems in the data
 
-The files hold 201,526 rows for 68 companies. Before using them I found and fixed:
+The files hold 201,526 rows, covering 68 shares and funds plus 9 market indices. Before using them I found and fixed:
 
-- **A mistyped year.** 70 rows from 9 May 2017 were dated 2015. Left alone, four shares that joined later seemed to start in 2015 and then miss 1,196 days.
+- **A mistyped year.** 70 rows from 9 May 2017 were dated 2015. Left alone, four listings that joined later seemed to start in 2015 and then miss 1,196 days between them.
 - **Missing days.** Mumias Sugar has no row at all for 552 trading days. I added them back as days with no trade.
 - **Things that are not shares.** 15,416 rows were market indices, which nobody can buy or sell directly.
 - **Small slips.** 24 March 2017 appears twice, and two rows have no share code or date.
@@ -53,12 +54,13 @@ The [notebook](https://nbviewer.org/github/alvenyuka/nse-liquidity-radar/blob/ma
 - **I tested healthy shares, not all shares.** A share that is quiet today is usually quiet tomorrow, and pointing that out helps nobody.
 - **I counted hits on a short list instead of stopping at a score.** Someone managing shares can use "5 names, half of them right".
 - **I kept the simple count rather than the models.** They were no better at the job.
+- **I compared the list with last year's record, not only with luck.** Beating a random pick is easy when the same shares are thin every year.
 
 ## Limits
 
 - "Quiet" is a low bar. In two thirds of the cases the share missed just one of the next 5 days.
 - A share with no missed day in the last 20 gives no warning. That is about a quarter of the cases, and the list almost never has them.
-- I chose volume to break ties after seeing an earlier test that included 2023 and 2024, so the count's small lead over the models could be luck.
+- I got the idea of counting from a chart of 2013 to 2022, and chose volume for the ties after an earlier test on 2023 and 2024. Those years are also in the results above, so the count's small lead over the models could be luck.
 - The data stops on 31 October 2024. This is a study of the past, not a live service or investment advice.
 
 ## Run it yourself
@@ -73,6 +75,6 @@ Start with `NSE_Liquidity_Radar.ipynb`. The clues are calculated in `sql/`, and 
 
 ## License
 
-MIT for the code, see [LICENSE](LICENSE). The data is [NSE All Stocks Prices](https://data.mendeley.com/datasets/73rb78pmzw/2) by Barack Wanjawa, University of Nairobi, under CC BY 4.0.
+MIT for the code, see [LICENSE](LICENSE). The prices are by Barack Wanjawa, University of Nairobi, under CC BY 4.0: [2013 to 2020](https://data.mendeley.com/datasets/73rb78pmzw/2), [2021](https://data.mendeley.com/datasets/97hkwn5y3x/4), [2022](https://data.mendeley.com/datasets/jmcdmnyh2s/2) and [2023 to 2024](https://data.mendeley.com/datasets/ss5pfw8xnk/1).
 
 Alven Yuka · [LinkedIn](https://www.linkedin.com/in/alven-yuka-610b78174/) · [Email](mailto:alvenyuka2@gmail.com)

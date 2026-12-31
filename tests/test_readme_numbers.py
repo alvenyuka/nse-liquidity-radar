@@ -25,7 +25,6 @@ def lists():
 def test_readme_list_results(lists):
     five = lists["all_years"]["5"]
     ten = lists["all_years"]["10"]["days_missed"]
-    scores = lists["pr_auc_all_years"]
     caught_five, caught_ten = [], []
     for row in lists["by_year"]:
         caught_five.append(row["5"]["days_missed"]["caught"])
@@ -34,17 +33,21 @@ def test_readme_list_results(lists):
     assert 0.495 < five["days_missed"]["right"] < 0.515  # "Half of the names on it did"
     assert 0.32 < ten["right"] < 0.37                    # "about a third"
     assert 4 < lists["quiet_per_day"] < 5                # "4 or 5 of them"
-    assert_says("README.md", [
-        f"held **{five['days_missed']['caught']:.0%}** of the shares",
+    phrases = [
+        f"held **{five['days_missed']['caught']:.0%}** of the cases",
+        f"picked at random would hold {five['random']['caught']:.0%}",
         f"a list of 5 held between {min(caught_five) * 100:.0f} and {max(caught_five) * 100:.0f}",
         f"a list of 10 held between {min(caught_ten) * 100:.0f} and {max(caught_ten) * 100:.0f}",
         f"there are {lists['healthy_shares_per_day']:.0f} healthy shares",
         f"catches more, {ten['caught']:.0%},",
-        f"ties left in | {scores['days_missed_alone']:.3f} |",
-        f"ties broken by volume | {scores['days_missed_then_volume']:.3f} | {five['days_missed']['caught']:.0%} |",
-        f"| Logistic regression | {scores['logistic_regression']:.3f} | {five['logistic_regression']['caught']:.0%} |",
-        f"| Boosted trees | {scores['boosted_trees']:.3f} | {five['boosted_trees']['caught']:.0%} |",
-    ])
+        f"| **Most missed days in the last 20** | **{five['days_missed']['caught']:.0%}** | **{ten['caught']:.0%}** |",
+    ]
+    names = {"random": "At random", "last_year": "Most missed days last year",
+             "logistic_regression": "Logistic regression", "boosted_trees": "Boosted trees"}
+    for method, name in names.items():
+        caught = lists["all_years"]["10"][method]["caught"]
+        phrases.append(f"| {name} | {five[method]['caught']:.0%} | {caught:.0%} |")
+    assert_says("README.md", phrases)
 
 
 def test_yearly_claims(lists):
@@ -53,6 +56,7 @@ def test_yearly_claims(lists):
     for row in lists["by_year"]:
         score = row["pr_auc"]
         assert min(score["logistic_regression"], score["boosted_trees"]) > score["days_missed_alone"]
+        assert score["days_missed_random_ties"] < score["days_missed_then_volume"]
         beats_logistic += score["days_missed_then_volume"] > score["logistic_regression"]
         beats_trees += score["days_missed_then_volume"] > score["boosted_trees"]
     assert len(lists["by_year"]) == 9
@@ -63,7 +67,13 @@ def test_yearly_claims(lists):
 
 def test_technical_notes_tables(lists):
     phrases = [f"{lists['days_tested']:,} trading days", f"of which {lists['base_rate']:.1%} went quiet"]
-    names = {"days_missed": "Count of missed days, then volume", "logistic_regression": "Logistic regression",
+    score_names = {"days_missed_alone": "Count, ties left in", "last_year": "Missed days in the year before",
+                   "days_missed_random_ties": "Count, ties broken at random", "logistic_regression": "Logistic regression",
+                   "boosted_trees": "Boosted trees", "days_missed_then_volume": "Count, ties broken by volume"}
+    for method, name in score_names.items():
+        phrases.append(f"| {name} | {lists['pr_auc_all_years'][method]:.3f} |")
+    names = {"random": "Random pick", "last_year": "Missed days in the year before",
+             "days_missed": "Count of missed days, then volume", "logistic_regression": "Logistic regression",
              "boosted_trees": "Boosted trees"}
     for method, name in names.items():
         five = lists["all_years"]["5"][method]

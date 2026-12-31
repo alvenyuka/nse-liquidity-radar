@@ -21,11 +21,8 @@ NORMALISED_COLUMN_TO_INTERNAL = {
     "change%": "change_pct_raw",
     "volume": "volume_raw",
 }
-# "NAME", "12m Low", "12m High", "Change" and "Adjust"/"Adjusted Price" are read but not kept:
-# NAME is covered by the sector file's own NAME column, "12m Low/High" mix in a year of history
-# we are not modelling, "Change" duplicates "Change%" in a different unit, and the adjusted
-# price is a backward price adjustment of unstated method; returns here are computed from
-# the raw close instead.
+# Columns not listed here are not used. Price changes come from the raw close, because the files
+# do not say how the adjusted price was worked out.
 
 
 def read_one_file(file_path, intended_year):

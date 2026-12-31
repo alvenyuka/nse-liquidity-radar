@@ -13,8 +13,7 @@ PROJECT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_DIR / "sql"))
 from template import render  # noqa: E402
 
-# Rendered the same way sql/run_sql.py renders it, so this test runs the exact text the
-# pipeline actually executes, not a hand-copied approximation of it.
+# The same SQL the project runs
 LABELS_SQL = render((PROJECT_DIR / "sql" / "04_labels.sql").read_text(encoding="utf-8"))
 
 EXPECTED_TRAILING = {1: None, 2: None, 3: None, 4: None,
@@ -49,7 +48,7 @@ def test_trailing_illiquid_5_matches_hand_worked_example():
         "SELECT session_no, trailing_illiquid_5 FROM labels ORDER BY session_no"
     ).fetchall()
     connection.close()
-    actual = {session_no: value for session_no, value in rows}
+    actual = dict(rows)
     assert actual == EXPECTED_TRAILING
 
 
@@ -59,7 +58,7 @@ def test_forward_label_matches_hand_worked_example():
         "SELECT session_no, is_illiquid_next_5d FROM labels ORDER BY session_no"
     ).fetchall()
     connection.close()
-    actual = {session_no: value for session_no, value in rows}
+    actual = dict(rows)
     assert actual == EXPECTED_FORWARD
 
 

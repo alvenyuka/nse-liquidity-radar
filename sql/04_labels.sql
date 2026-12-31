@@ -1,4 +1,4 @@
--- The answer (no trade on any of the next 5 days, today left out) and the same question for the last 5 days.
+-- The answer: did the share miss at least one of the next 5 days (today left out)? Then the same for the last 5 days.
 -- The answer is empty on a share's last 5 days, because the future is not known.
 CREATE OR REPLACE TABLE labels AS
 WITH base AS (

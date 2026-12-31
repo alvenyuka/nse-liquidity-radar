@@ -8,8 +8,6 @@ import pandas as pd
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_DIR))  # so "import settings" works when run as clean/run_clean.py
 
-from rule_log import log_rule
-
 RAW_DIR = PROJECT_DIR / "data" / "raw"
 
 YEAR_PATTERN = re.compile(r"(20[0-2]\d)")
@@ -17,7 +15,10 @@ YEAR_PATTERN = re.compile(r"(20[0-2]\d)")
 
 def years_in_filename(file_name):
     """Every plausible 4-digit year (2000-2029) found in a file name, in order."""
-    return [int(match) for match in YEAR_PATTERN.findall(file_name)]
+    years = []
+    for match in YEAR_PATTERN.findall(file_name):
+        years.append(int(match))
+    return years
 
 
 def find_price_files():
@@ -71,10 +72,3 @@ def rename_columns_case_insensitive(table, normalised_to_internal):
         if key in normalised_to_internal:
             rename_map[raw_name] = normalised_to_internal[key]
     return table.rename(columns=rename_map)
-
-
-def drop_and_log(table, drop_mask, table_name, rule, note=""):
-    rows_in = len(table)
-    kept = table.loc[~drop_mask].copy()
-    log_rule(table_name, rule, rows_in, len(kept), note=note)
-    return kept

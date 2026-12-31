@@ -4,7 +4,7 @@ Definitions, scores and data details behind the [README](../README.md).
 
 ## Data
 
-Four linked datasets by Barack Wanjawa, University of Nairobi, on Mendeley Data: [2013 to 2020](https://data.mendeley.com/datasets/73rb78pmzw/2), 2021, 2022, and 2023 to October 2024. The licence is CC BY 4.0 and no login is needed. The author collected the prices from live.mystocks.co.ke. `ingest/fetch_mendeley.py` downloads them to `data/`, which is not in this repo, and records where each file came from and its SHA-256.
+Four linked datasets by Barack Wanjawa, University of Nairobi, on Mendeley Data: [2013 to 2020](https://data.mendeley.com/datasets/73rb78pmzw/2), [2021](https://data.mendeley.com/datasets/97hkwn5y3x/4), [2022](https://data.mendeley.com/datasets/jmcdmnyh2s/2), and [2023 to October 2024](https://data.mendeley.com/datasets/ss5pfw8xnk/1). The licence is CC BY 4.0 and no login is needed. The author collected the prices from live.mystocks.co.ke. `ingest/fetch_mendeley.py` downloads them to `data/`, which is not in this repo, and records where each file came from and its SHA-256.
 
 ## Definitions
 
@@ -43,17 +43,32 @@ After building the tables, eight queries in `checks/` look for repeated rows, da
 
 | Method | List of 5: right | caught | List of 10: right | caught |
 |---|---:|---:|---:|---:|
+| Random pick | 12.1% | 13.6% | 12.1% | 27.2% |
+| Missed days in the year before | 49.2% | 55.2% | 36.8% | 82.6% |
 | Count of missed days, then volume | 50.5% | 56.6% | 35.9% | 80.5% |
 | Logistic regression | 49.9% | 56.0% | 35.8% | 80.2% |
 | Boosted trees | 49.6% | 55.7% | 35.5% | 79.6% |
 
-Neighbouring days share most of their data, and the same thin shares keep coming back. The year-by-year results are a better guide to how steady this is than the number of days.
+The random row is worked out exactly, not drawn. "The year before" means the last calendar year, so that order never changes within a year.
+
+One missed day can count as a quiet case on up to five days in a row, and the same thin shares keep coming back. The year-by-year results are a better guide to how steady this is than the number of days.
 
 ## Ranking scores by year
 
-![Line chart of the ranking score by year: the count with ties broken by volume and both models stay close together, and the count with ties left in is lower every year](../figures/walkforward_chart.png)
+![Line chart of the ranking score by year: the count with ties broken by volume and both models stay close together, and the count with ties broken at random is lower every year](../figures/walkforward_chart.png)
 
-Each year is scored by models trained only on earlier years, on healthy shares. The 5 trading days before each test year are left out of training, because their answers fall inside it. The count beats the logistic regression in 8 of 9 years and the boosted trees in 4 of 9.
+Each year is scored by models trained only on earlier years, on healthy shares. The 5 trading days before each test year are left out of training, because their answers fall inside it. The count, with ties broken by volume, beats the logistic regression in 8 of 9 years and the boosted trees in 4 of 9.
+
+| Method, all nine years | PR-AUC |
+|---|---:|
+| Count, ties left in | 0.478 |
+| Missed days in the year before | 0.502 |
+| Count, ties broken at random | 0.518 |
+| Logistic regression | 0.543 |
+| Boosted trees | 0.548 |
+| Count, ties broken by volume | 0.552 |
+
+PR-AUC is 1 for a perfect ranking and about 0.12 for a random one. It marks tied shares down, so part of the models' early lead came from the score itself. The rest came from volume, which the models could see and my first count could not.
 
 ## The single test on 2023 and 2024
 
@@ -87,5 +102,5 @@ I shuffle one clue at a time and see how far the score falls. The logistic regre
 
 - On a day with no trade the files repeat the last price, so `volatility_20d` is too low for thin shares.
 - Mumias Sugar on 16 October 2019 has a volume but no readable price. It is one row and I left it in.
-- `KPLC-P4` and `KPLC-P7`, Kenya Power's preference shares, count as shares of their own.
+- The 68 codes include two lines of Kenya Power preference shares (`KPLC-P4` and `KPLC-P7`), a gold fund (`GLD`) and two property funds (`FAHR` and `LAPR`). Each counts as a share of its own.
 - The watchlist in `outputs/results.json` estimates how many days a sale would take at 20% of normal volume. That is a rough guide only.

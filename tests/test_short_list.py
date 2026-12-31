@@ -2,7 +2,7 @@
 import pandas as pd
 import pytest
 
-from short_list import pick_list, pr_auc_table, score_list
+from short_list import pick_list, pr_auc_table, score_list, score_random_list
 
 
 @pytest.fixture
@@ -34,9 +34,17 @@ def test_right_and_caught(two_days):
     assert score["caught"] == pytest.approx(2 / 3)
 
 
+def test_random_list(two_days):
+    """One of three shares a day: 2 of 3 are quiet on day 1 and 1 of 3 on day 2, so 1 expected hit in 2 picks."""
+    score = score_random_list(two_days, 1)
+    assert score["right"] == pytest.approx(1 / 2)
+    assert score["caught"] == pytest.approx(1 / 3)
+
+
 def test_tie_break_changes_the_overall_ranking_score(two_days):
     two_days["logistic_regression"] = two_days["days_missed"]
     two_days["boosted_trees"] = two_days["days_missed"]
+    two_days["last_year"] = two_days["days_missed"]
     scores = pr_auc_table(two_days)
     # Order with the tie-break: CCC (quiet), BBB (quiet), AAA, BBB, CCC (quiet), AAA
     assert scores["days_missed_then_volume"] == pytest.approx((1 + 1 + 3 / 5) / 3)

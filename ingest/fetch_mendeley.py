@@ -1,12 +1,7 @@
 """Stage 1: download the four Mendeley Data NSE price archives.
 
-Writes each dataset's zip to data/raw/<dataset_id>.zip, extracts its CSVs into
-data/raw/<dataset_id>/, and writes one manifest.json recording the source URL, a sha256 of
-each zip, and the row count of every extracted CSV, so a later stage can check it loaded
-everything the download actually contained.
-
-Without --refresh, an already-downloaded zip is reused as is, so a re-run does not hit
-Mendeley again by accident.
+Saves each zip and its CSV files in data/raw/, and writes manifest.json with the source link,
+checksum and row counts. A zip that is already there is used again unless --refresh is given.
 
     py -3 ingest/fetch_mendeley.py
     py -3 ingest/fetch_mendeley.py --refresh
@@ -22,9 +17,7 @@ import requests
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 RAW_DIR = PROJECT_DIR / "data" / "raw"
 
-# Four datasets from the same author (Barack Wanjawa, University of Nairobi), same CC BY 4.0
-# licence, same 13-column schema, together spanning 2013 to October 2024 with no gap. Each
-# entry names the Mendeley dataset id, the version to use, and the years it covers.
+# Four datasets by the same author, which together cover 2013 to October 2024
 DATASETS = [
     {"id": "73rb78pmzw", "version": 2, "years": "2013-2020"},
     {"id": "97hkwn5y3x", "version": 4, "years": "2021"},
@@ -74,9 +67,11 @@ def extract_zip(zip_path, extract_dir):
 
 
 def count_csv_rows(csv_path):
-    """Row count excluding the header, by counting lines -- no parsing needed yet."""
+    """Count the lines, leaving out the header."""
+    line_count = 0
     with open(csv_path, "rb") as file_handle:
-        line_count = sum(1 for _ in file_handle)
+        for _ in file_handle:
+            line_count += 1
     return max(line_count - 1, 0)
 
 

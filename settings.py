@@ -18,8 +18,7 @@ ILLIQUID_VOLUME_THRESHOLD = 0  # a session is illiquid if traded volume is this 
 # A plain time split: everything before this year trains, this year and after tests.
 SPLIT_TEST_START_YEAR = 2023
 
-# The walk-forward table re-tests one extra year at a time, starting once there is a full
-# LONG_WINDOW_DAYS of history behind the first test year.
+# Test one year at a time from 2016, so the first model has 2013 to 2015 to learn from
 WALKFORWARD_FIRST_TEST_YEAR = 2016
 WALKFORWARD_LAST_TEST_YEAR = 2024
 
