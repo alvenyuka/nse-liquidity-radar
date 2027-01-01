@@ -22,7 +22,7 @@ Half of the names on the list of 5 went quiet. A longer list of 10 catches more,
 
 ## The models I did not need
 
-I trained two machine learning models on four clues, testing each year from 2016 to 2024 with only earlier years to learn from. I also checked two easier ways of picking the names:
+I trained two machine learning models on four clues, testing each year from 2016 to 2024 with only earlier years to learn from. Logistic regression adds up the clues with a weight for each. Boosted trees combine many small decision trees and can pick up more complicated patterns. I also checked two easier ways of picking the names:
 
 | How the names are picked | Caught by a list of 5 | Caught by a list of 10 |
 |---|---:|---:|
@@ -47,7 +47,16 @@ The files hold 201,526 rows, covering 68 shares and funds plus 9 market indices.
 - **Things that are not shares.** 15,416 rows were market indices, which nobody can buy or sell directly.
 - **Small slips.** 24 March 2017 appears twice, and two rows have no share code or date.
 
-The [notebook](https://nbviewer.org/github/alvenyuka/nse-liquidity-radar/blob/master/NSE_Liquidity_Radar.ipynb) shows each one and how I found it.
+## From price files to a tested list
+
+1. **Lined up the days.** Every share gets one row for each trading day between its first and last, so "the last 20 days" always means the same thing. I did this in SQL, with DuckDB, a small database in one file.
+2. **Built four clues for each day:** the share of the last 20 days with no trade, the average volume, how much the price moves, and how today's volume compares with the last 60 days. Each uses only that day and earlier ones.
+3. **Marked the answer.** Did the share miss any of the next 5 days? Being one day out here would let the future leak in, so I tested the rule on made-up days where I knew the answer.
+4. **Checked the tables.** Eight SQL checks look for repeated rows, wrong dates and answers filled in too early. All pass.
+5. **Tested one year at a time.** The models learned only from earlier years, without the 5 days just before each test year, because their answers fall inside it. They learned from all shares, not only the healthy ones, and I kept the default settings. A tuned version might do better.
+6. **Made the list for 2,187 days** and counted how many of the healthy shares that went quiet were on it.
+
+The [notebook](https://nbviewer.org/github/alvenyuka/nse-liquidity-radar/blob/master/NSE_Liquidity_Radar.ipynb) shows each step, and how I found the problems above.
 
 ## Choices I made
 

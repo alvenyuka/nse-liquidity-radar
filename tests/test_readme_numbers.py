@@ -40,6 +40,7 @@ def test_readme_list_results(lists):
         f"a list of 10 held between {min(caught_ten) * 100:.0f} and {max(caught_ten) * 100:.0f}",
         f"there are {lists['healthy_shares_per_day']:.0f} healthy shares",
         f"catches more, {ten['caught']:.0%},",
+        f"Made the list for {lists['days_tested']:,} days",
         f"| **Most missed days in the last 20** | **{five['days_missed']['caught']:.0%}** | **{ten['caught']:.0%}** |",
     ]
     names = {"random": "At random", "last_year": "Most missed days last year",
@@ -96,3 +97,7 @@ def test_technical_notes_tables(lists):
     phrases.append(f"({model['train_rows']:,} rows) and tested on 2023 and 2024 ({model['full']['rows_scored']:,} rows, "
                    f"{model['transition']['rows_scored']:,} of them healthy)")
     assert_says("docs/TECHNICAL_NOTES.md", phrases)
+
+
+def test_readme_counts_the_checks():
+    assert len(list((REPO / "checks").glob("*.sql"))) == 8  # "Eight SQL checks"
