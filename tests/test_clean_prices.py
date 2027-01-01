@@ -1,4 +1,4 @@
-"""Unit tests for the price-cleaning rules, on small hand-built frames."""
+"""Tests for the price-cleaning rules, on small tables."""
 import pandas as pd
 
 from clean_prices import correct_wrong_years, drop_duplicate_stock_dates, drop_index_codes

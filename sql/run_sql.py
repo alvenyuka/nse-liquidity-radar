@@ -1,8 +1,4 @@
-"""Stage 4: run every numbered .sql file in this folder, in order, against the DuckDB file.
-
-Each file's text is rendered through template.py first, substituting the {{TOKEN}} window
-sizes and thresholds with settings.py's actual values -- so changing a window size in
-settings.py changes what this stage computes, not just what its comments claim."""
+"""Stage 4: run the numbered .sql files in order, with the window sizes from settings.py filled in."""
 from pathlib import Path
 
 import duckdb

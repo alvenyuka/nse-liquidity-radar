@@ -1,8 +1,4 @@
-"""Stage 5: run every checks/*.sql file. Each file is a query that must return zero rows.
-Exits with status 1 if any check returns rows.
-
-Each file's text is rendered through sql/template.py first (same substitution the SQL-model
-stage uses), so a check like "dates in range" reads its bounds from settings.py too."""
+"""Stage 5: run every query in checks/. Each must return no rows, or the script exits with status 1."""
 import sys
 from pathlib import Path
 

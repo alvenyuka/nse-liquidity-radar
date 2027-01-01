@@ -21,11 +21,8 @@ NORMALISED_COLUMN_TO_INTERNAL = {
     "change%": "change_pct_raw",
     "volume": "volume_raw",
 }
-# "NAME", "12m Low", "12m High", "Change" and "Adjust"/"Adjusted Price" are read but not kept:
-# NAME is covered by the sector file's own NAME column, "12m Low/High" mix in a year of history
-# we are not modelling, "Change" duplicates "Change%" in a different unit, and the adjusted
-# price is a backward price adjustment of unstated method -- returns here are computed from
-# the raw close instead.
+# Columns not listed here are not used. Price changes come from the raw close, because the files
+# do not say how the adjusted price was worked out.
 
 
 def read_one_file(file_path, intended_year):
@@ -48,7 +45,7 @@ def concatenate_all_years(price_files):
 
 
 def parse_columns(table):
-    """Turn every text column into the type it actually is."""
+    """Turn the text columns into dates and numbers."""
     rows = len(table)
     table["trade_date"] = parse_trade_date(table["trade_date_raw"])
     table["stock_code"] = normalise_code(table["stock_code_raw"])
@@ -63,7 +60,7 @@ def parse_columns(table):
 
 
 def drop_unusable_rows(table):
-    """A row with no stock code or no date cannot be placed anywhere; drop it and say how many."""
+    """Remove rows with no share code or no date."""
     rows_in = len(table)
     missing_key = table["stock_code"].isna() | table["trade_date"].isna()
     kept = table.loc[~missing_key].copy()
@@ -73,9 +70,7 @@ def drop_unusable_rows(table):
 
 def correct_wrong_years(table):
     """Each file covers one year, so a date from another year is a typing mistake.
-    The 2017 file has 70 rows dated 09-May-15 that sit between 08-May-17 and 10-May-17. Their
-    prices follow on from 8 May 2017 too (ABSA 7.95 after 8.00; it was 15.95 in May 2015), and
-    9 May 2015 was a Saturday. The day and month are kept and the year is set to the file's."""
+    The 2017 file has 70 rows dated 09-May-15, between 8 and 10 May 2017. Only the year is changed."""
     rows = len(table)
     wrong_year = table["trade_date"].dt.year != table["intended_year"]
     wrong_dates = sorted(table.loc[wrong_year, "trade_date"].dt.strftime("%Y-%m-%d").unique())
@@ -91,12 +86,8 @@ def correct_wrong_years(table):
 
 
 def check_reported_change_matches_computed(table):
-    """A sanity print, not a drop: does the file's own Change% agree with (close/previous - 1)?
-    Checked by hand first (73rb78pmzw/NSE_data_all_stocks_2013.csv, rows with both columns
-    present): the source writes Change% as an unsigned magnitude -- "6.25%" on a day the price
-    fell 6.25%, same as a day it rose 6.25% -- while Change and the prices keep their sign. So
-    the comparison here is against the computed percentage's absolute value, not its sign. The
-    naive signed comparison is logged too, as the measurement that first surfaced the pattern."""
+    """Compare the file's percentage change with one worked out from the prices.
+    The files write 6.25% for a fall as well as a rise, so the sign is ignored. No row is removed."""
     has_both = table["previous_price"].notna() & table["change_pct_reported"].notna() & (table["previous_price"] != 0)
     computed_pct = (table.loc[has_both, "close_price"] / table.loc[has_both, "previous_price"] - 1) * 100
     reported = table.loc[has_both, "change_pct_reported"]
@@ -105,17 +96,13 @@ def check_reported_change_matches_computed(table):
     unsigned_difference = (computed_pct.abs() - reported).abs()
     mismatched = int((unsigned_difference > 0.5).sum())
     log_rule(TABLE, "check_reported_change_matches_computed", len(table), len(table),
-             note=(f"naive signed comparison: {naive_mismatched} of {int(has_both.sum())} rows differ by more "
-                   f"than 0.5 points; {mismatched} of {int(has_both.sum())} differ once Change%'s unsigned "
-                   "magnitude is allowed for (kept either way)"))
+             note=(f"{naive_mismatched} of {int(has_both.sum())} rows disagree, "
+                   f"{mismatched} once the missing minus sign is ignored"))
     return table
 
 
 def drop_index_codes(table):
-    """Codes starting with '^' are market indices (NSE All-Share, NSE 20/25-Share, FTSE NSE
-    Kenya, Zamara Kenya Equity), confirmed against the sector files' own 'Indices' category.
-    This project studies individual listed equities' trading liquidity; an index has no
-    comparable single-instrument volume, so it is excluded rather than mixed into the universe."""
+    """Remove market indices, whose codes start with '^'."""
     rows_in = len(table)
     is_index = table["stock_code"].str.startswith("^")
     index_codes = sorted(table.loc[is_index, "stock_code"].unique())
@@ -125,8 +112,7 @@ def drop_index_codes(table):
 
 
 def drop_duplicate_stock_dates(table):
-    """One share has one row per day. The 2017 file holds 24 March 2017 twice, with the same
-    prices and volumes, so the first copy is kept."""
+    """Keep one row for each share and day. The 2017 file holds 24 March twice."""
     rows_in = len(table)
     repeated = table.duplicated(subset=["stock_code", "trade_date"], keep="first")
     repeated_dates = sorted(table.loc[repeated, "trade_date"].dt.strftime("%Y-%m-%d").unique())

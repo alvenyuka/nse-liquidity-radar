@@ -1,8 +1,4 @@
-"""Stage 8: collect every headline figure into outputs/results.json.
-
-The README and the site quote only numbers from this file, so a number can never drift
-from what the pipeline actually produced.
-"""
+"""Stage 8: collect every figure into outputs/results.json."""
 import json
 import sys
 from pathlib import Path
@@ -19,10 +15,8 @@ RAW_DIR = PROJECT_DIR / "data" / "raw"
 CLEAN_DIR = PROJECT_DIR / "data" / "clean"
 OUTPUT_DIR = PROJECT_DIR / "outputs"
 
-# Illustrative position sizes (KES) for the "days to liquidate" line on the watchlist: how
-# long it would take to exit a position of this size, participating at PARTICIPATION_RATE
-# of a stock's own trailing 20-day average KES value traded, without being the only buyer
-# or seller that day. A standard execution rule of thumb, not fit to this data.
+# Example position sizes in KES. I assume a seller can be 20% of a normal day's trading.
+# That is my assumption, not taken from the data.
 ILLUSTRATIVE_POSITIONS_KES = [1_000_000, 5_000_000, 10_000_000]
 PARTICIPATION_RATE = 0.20
 
@@ -59,14 +53,13 @@ def main():
     results["sectors"] = table_to_records(connection.execute(
         "SELECT sector, COUNT(*) AS stock_codes FROM raw_sectors GROUP BY sector ORDER BY stock_codes DESC, sector").df())
 
-    # 3. The coverage finding that drove the dense-grid design: how much of the grid is a
-    # real observed row versus a session the stock simply was not recorded for.
+    # 3. How many days have a volume, a dash, or no row at all
     results["coverage"] = first_record(connection,
         """
         SELECT
             COUNT(*) AS grid_rows,
             SUM(CASE WHEN volume IS NOT NULL THEN 1 ELSE 0 END) AS rows_with_a_volume_figure,
-            SUM(CASE WHEN close_price IS NULL THEN 1 ELSE 0 END) AS rows_absent_from_source_entirely,
+            SUM(CASE WHEN close_price IS NULL AND volume IS NULL THEN 1 ELSE 0 END) AS rows_absent_from_source_entirely,
             SUM(CASE WHEN volume IS NULL AND close_price IS NOT NULL THEN 1 ELSE 0 END) AS rows_present_but_marked_not_traded,
             AVG(CASE WHEN is_untraded THEN 1.0 ELSE 0 END) AS overall_untraded_share
         FROM features_final
@@ -86,7 +79,7 @@ def main():
         LIMIT 5
         """).df())
 
-    # 4. Label distribution: the full population versus the harder transition subset.
+    # 4. How often shares go quiet: all shares, then healthy ones
     results["label_distribution"] = first_record(connection,
         """
         SELECT
@@ -97,8 +90,7 @@ def main():
         FROM mart_features_labels WHERE is_illiquid_next_5d IS NOT NULL
         """)
 
-    # 5. The live watchlist: the most recent reading for every stock, ranked by how much of
-    # the last 20 sessions went untraded, with an illustrative days-to-liquidate column.
+    # 5. The latest reading for every share, and how many days a sale would take
     watchlist = connection.execute(
         """
         SELECT stock_code, stock_name, sector, trade_date, avg_volume_20d, close_price,
@@ -120,7 +112,8 @@ def main():
 
     connection.close()
 
-    # 6. The baseline, the model and its challenger
+    # 6. The daily list, the baseline and the two models
+    results["short_list"] = json.loads((OUTPUT_DIR / "short_list_results.json").read_text())
     results["baseline"] = json.loads((OUTPUT_DIR / "baseline_results.json").read_text())
     results["model"] = json.loads((OUTPUT_DIR / "model_results.json").read_text())
     results["challenger"] = json.loads((OUTPUT_DIR / "challenger_results.json").read_text())

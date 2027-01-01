@@ -1,31 +1,17 @@
-"""Stage 9: charts from outputs/results.json, outputs/model_results.json and
-outputs/challenger_results.json.
+"""Stage 9: draw the charts used in the README, the notebook and the technical notes.
 
-quintile_chart.png      Forward illiquidity rate by zeros_share_20d quintile, computed on
-                         TRAIN years only (before SPLIT_TEST_START_YEAR) -- this chart, not
-                         the PR-AUC number alone, is what shows whether the signal actually
-                         separates risk, and computing it on train years keeps the test
-                         period untouched by anything that shaped the chart.
-walkforward_chart.png   Model vs. challenger vs. rule vs. persistence PR-AUC, one point per
-                         test year, on the transition-only population -- the evidence that
-                         the single 2023-2024 split is not one lucky year, and that neither
-                         model consistently beats the other.
-permutation_chart.png   Mean PR-AUC drop per feature when that feature alone is shuffled
-                         (model/train_model.py's permutation_importance_by_feature), for both
-                         models side by side -- scale-invariant, unlike the logistic
-                         regression's own standardised coefficients, so it is the chart that
-                         actually answers "which feature drives the separation".
+short_list_chart.png    how many of the shares that went quiet were on the daily list, by year
+missed_days_chart.png   how often a healthy share goes quiet, by days missed in the last 20 (before 2023)
+walkforward_chart.png   ranking score of the count and both models, by year
+permutation_chart.png   how much each model's score falls when one clue is shuffled
 """
 import json
 import sys
 from pathlib import Path
 
 import duckdb
+import matplotlib.pyplot as plt
 import numpy as np
-import pandas as pd
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_DIR))
@@ -35,113 +21,141 @@ DB_PATH = PROJECT_DIR / "data" / "nse_liquidity.duckdb"
 OUTPUT_DIR = PROJECT_DIR / "outputs"
 FIGURES_DIR = PROJECT_DIR / "figures"
 
+BLUE, LIGHT_BLUE, ORANGE, GREY = "#1f5f8b", "#9dbdd3", "#b3541e", "#8a949c"
 
-def make_quintile_chart():
+
+def read_json(name):
+    return json.loads((OUTPUT_DIR / name).read_text())
+
+
+def save(figure, name):
+    figure.tight_layout()
+    FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+    figure.savefig(FIGURES_DIR / name, dpi=150)
+    plt.close(figure)
+    print(f"wrote figures/{name}")
+
+
+def make_short_list_chart():
+    results = read_json("short_list_results.json")
+    years, five, ten = [], [], []
+    for row in results["by_year"]:
+        years.append(row["year"])
+        five.append(row["5"]["days_missed"]["caught"] * 100)
+        ten.append(row["10"]["days_missed"]["caught"] * 100)
+
+    figure, axis = plt.subplots(figsize=(9, 4.4))
+    positions = np.arange(len(years))
+    axis.bar(positions - 0.2, five, 0.38, color=BLUE, label="List of 5")
+    axis.bar(positions + 0.2, ten, 0.38, color=LIGHT_BLUE, label="List of 10")
+    for position, low, high in zip(positions, five, ten):
+        axis.text(position - 0.2, low + 1.5, f"{low:.0f}", ha="center", fontsize=9)
+        axis.text(position + 0.2, high + 1.5, f"{high:.0f}", ha="center", fontsize=9)
+    axis.set_xticks(positions, years)
+    axis.set_yticks([])
+    axis.set_ylim(0, 108)
+    axis.set_title("Out of every 100 cases of a healthy share going quiet, how many were on my list?", loc="left", fontsize=11.5)
+    axis.spines[["top", "right", "left"]].set_visible(False)
+    axis.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.08), ncol=2)
+    save(figure, "short_list_chart.png")
+
+
+def missed_days_table():
+    """Healthy shares before the final test years, grouped by days missed in the last 20."""
     connection = duckdb.connect(str(DB_PATH), read_only=True)
-    train_rows = connection.execute(
+    table = connection.execute(
         f"""
-        SELECT zeros_share_20d, is_illiquid_next_5d
+        SELECT LEAST(CAST(ROUND(zeros_share_20d * 20) AS INTEGER), 6) AS days_missed,
+               COUNT(*) AS cases,
+               AVG(is_illiquid_next_5d) AS went_quiet
         FROM mart_features_labels
         WHERE trade_year < {SPLIT_TEST_START_YEAR}
+          AND currently_liquid = 1
           AND zeros_share_20d IS NOT NULL
           AND is_illiquid_next_5d IS NOT NULL
+        GROUP BY 1
+        ORDER BY 1
         """
     ).df()
     connection.close()
-
-    train_rows["quintile"] = pd_qcut_rank(train_rows["zeros_share_20d"])
-    by_quintile = train_rows.groupby("quintile")["is_illiquid_next_5d"].mean()
-
-    figure, axis = plt.subplots(figsize=(7, 4.5))
-    axis.bar(by_quintile.index.astype(str), by_quintile.values, color="#3d5a00")
-    axis.set_xlabel("zeros_share_20d quintile (1 = least untraded, 5 = most untraded)")
-    axis.set_ylabel("share that became illiquid in the next 5 sessions")
-    axis.set_title("Forward illiquidity rate by quintile (train years only, before 2023)")
-    figure.tight_layout()
-    FIGURES_DIR.mkdir(parents=True, exist_ok=True)
-    figure.savefig(FIGURES_DIR / "quintile_chart.png", dpi=150)
-    plt.close(figure)
+    return table
 
 
-def pd_qcut_rank(values):
-    """1 to 5, by rank, not by pandas.qcut's bin edges -- a feature with many tied values
-    at 0 (most rows have zeros_share_20d exactly 0) breaks qcut's usual bin-edge approach."""
-    ranks = values.rank(method="first")
-    raw_quintile = ranks * 5 / (len(values) + 1)
-    quintile_numbers = []
-    for rank_value in raw_quintile:
-        quintile_number = int(rank_value) + 1
-        if quintile_number > 5:
-            quintile_number = 5
-        quintile_numbers.append(quintile_number)
-    return pd.Series(quintile_numbers, index=values.index)
+def make_missed_days_chart():
+    table = missed_days_table()
+    labels = []
+    for days in table["days_missed"]:
+        labels.append("6 or more" if days == 6 else str(int(days)))
+
+    figure, axis = plt.subplots(figsize=(8, 4))
+    axis.bar(labels, table["went_quiet"] * 100, color=BLUE, width=0.7)
+    for i, value in enumerate(table["went_quiet"] * 100):
+        axis.text(i, value + 1.5, f"{value:.0f}%", ha="center", fontsize=10)
+    axis.set_xlabel("Days without a trade in the last 20")
+    axis.set_yticks([])
+    axis.set_ylim(0, 84)
+    axis.set_title("How often a healthy share misses a day in the next 5", loc="left", fontsize=11.5)
+    axis.spines[["top", "right", "left"]].set_visible(False)
+    save(figure, "missed_days_chart.png")
 
 
 def make_walkforward_chart():
-    model_results = json.loads((OUTPUT_DIR / "model_results.json").read_text())
-    challenger_results = json.loads((OUTPUT_DIR / "challenger_results.json").read_text())
-    rows = model_results["walkforward_by_year_transition_only"]
-    challenger_rows = challenger_results["walkforward_by_year_transition_only"]
-    challenger_pr_auc_by_year = {}
-    for row in challenger_rows:
-        challenger_pr_auc_by_year[row["test_year"]] = row["model_pr_auc"]
+    rows = read_json("short_list_results.json")["by_year"]
+    lines = [
+        ("days_missed_then_volume", "Count, ties broken by volume", BLUE, "o", "-"),
+        ("logistic_regression", "Logistic regression", ORANGE, "s", "--"),
+        ("boosted_trees", "Boosted trees", GREY, "^", "--"),
+        ("days_missed_random_ties", "Count, ties broken at random", LIGHT_BLUE, "o", ":"),
+    ]
+    years = []
+    for row in rows:
+        years.append(row["year"])
 
-    years = [row["test_year"] for row in rows]
-    model_pr_auc = [row["model_pr_auc"] for row in rows]
-    challenger_pr_auc = [challenger_pr_auc_by_year[year] for year in years]
-    rule_pr_auc = [row["rule_pr_auc"] for row in rows]
-    persistence_pr_auc = [row["persistence_pr_auc"] for row in rows]
-
-    figure, axis = plt.subplots(figsize=(7, 4.5))
-    axis.plot(years, model_pr_auc, marker="o", label="logistic regression", color="#3d5a00")
-    axis.plot(years, challenger_pr_auc, marker="s", label="boosted trees", color="#1d3b6e")
-    axis.plot(years, rule_pr_auc, marker="o", label="simple rule (days without a trade)", color="#c2410c")
-    axis.plot(years, persistence_pr_auc, marker="o", label="same as last week (no better than guessing)", color="#9fbc00")
-    axis.set_xlabel("test year")
-    axis.set_ylabel("PR-AUC (transition population only)")
-    axis.set_title("Walk-forward PR-AUC by year: both models vs. rule vs. persistence")
-    axis.legend()
-    figure.tight_layout()
-    FIGURES_DIR.mkdir(parents=True, exist_ok=True)
-    figure.savefig(FIGURES_DIR / "walkforward_chart.png", dpi=150)
-    plt.close(figure)
+    figure, axis = plt.subplots(figsize=(9, 4.6))
+    for key, label, color, marker, style in lines:
+        scores = []
+        for row in rows:
+            scores.append(row["pr_auc"][key])
+        axis.plot(years, scores, marker=marker, linestyle=style, color=color, label=label)
+    axis.set_ylabel("Ranking score (PR-AUC)")
+    axis.set_ylim(0.3, 0.7)
+    axis.set_title("The count keeps up with both models", loc="left", fontsize=11.5)
+    axis.spines[["top", "right"]].set_visible(False)
+    axis.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=2)
+    save(figure, "walkforward_chart.png")
 
 
 def make_permutation_chart():
-    model_results = json.loads((OUTPUT_DIR / "model_results.json").read_text())
-    challenger_results = json.loads((OUTPUT_DIR / "challenger_results.json").read_text())
-    model_importance = model_results["single_split"]["permutation_importance_pr_auc_drop"]
-    challenger_importance = challenger_results["single_split"]["permutation_importance_pr_auc_drop"]
+    drops = {}
+    for name, file_name in [("Logistic regression", "model_results.json"), ("Boosted trees", "challenger_results.json")]:
+        drops[name] = read_json(file_name)["single_split"]["permutation_importance_pr_auc_drop"]
 
-    feature_names = list(model_importance.keys())
-    model_values = [model_importance[name] for name in feature_names]
-    challenger_values = [challenger_importance[name] for name in feature_names]
-
-    bar_positions = np.arange(len(feature_names))
-    bar_width = 0.35
-
-    figure, axis = plt.subplots(figsize=(7, 4.5))
-    axis.bar(bar_positions - bar_width / 2, model_values, bar_width, label="logistic regression", color="#3d5a00")
-    axis.bar(bar_positions + bar_width / 2, challenger_values, bar_width, label="boosted trees", color="#1d3b6e")
-    axis.axhline(0, color="#12161f", linewidth=0.8)
-    axis.set_xticks(bar_positions)
-    axis.set_xticklabels(feature_names, rotation=20, ha="right")
-    axis.set_ylabel("mean PR-AUC drop when shuffled (transition test set)")
-    axis.set_title("Permutation importance: which feature actually drives the separation")
-    axis.legend()
-    figure.tight_layout()
-    FIGURES_DIR.mkdir(parents=True, exist_ok=True)
-    figure.savefig(FIGURES_DIR / "permutation_chart.png", dpi=150)
-    plt.close(figure)
+    order = ["zeros_share_20d", "avg_volume_20d", "volatility_20d", "volume_zscore_60d"]
+    labels = ["Days without\na trade", "Average\nvolume", "Price\nswings", "Unusual\nvolume today"]
+    positions = np.arange(len(order))
+    figure, axis = plt.subplots(figsize=(8, 4.2))
+    for shift, (name, values), color in zip([-0.19, 0.19], drops.items(), [ORANGE, GREY]):
+        heights = []
+        for feature in order:
+            heights.append(values[feature])
+        axis.bar(positions + shift, heights, 0.36, label=name, color=color)
+        for position, height in zip(positions, heights):
+            axis.text(position + shift, max(height, 0) + 0.006, f"{abs(height):.2f}", ha="center", fontsize=9)
+    axis.set_xticks(positions, labels)
+    axis.set_yticks([])
+    axis.set_ylim(0, 0.42)
+    axis.set_title("How far the score falls when one clue is shuffled (2023 to 2024)", loc="left", fontsize=11.5)
+    axis.spines[["top", "right", "left"]].set_visible(False)
+    axis.legend(frameon=False)
+    save(figure, "permutation_chart.png")
 
 
 def main():
-    make_quintile_chart()
+    plt.switch_backend("Agg")  # save the charts without opening a window
+    make_short_list_chart()
+    make_missed_days_chart()
     make_walkforward_chart()
     make_permutation_chart()
-    print(f"wrote {(FIGURES_DIR / 'quintile_chart.png').relative_to(PROJECT_DIR)}, "
-          f"{(FIGURES_DIR / 'walkforward_chart.png').relative_to(PROJECT_DIR)} "
-          f"and {(FIGURES_DIR / 'permutation_chart.png').relative_to(PROJECT_DIR)}")
 
 
 if __name__ == "__main__":

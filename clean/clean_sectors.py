@@ -1,11 +1,4 @@
-"""Cleaning rules for the sector-lookup table (one row per stock code).
-
-The NSE's own listed universe changes over time (the sector files grow from 64 codes in 2013
-to 75 in 2023-2024 as names list, delist or get renamed). This project does not try to
-reconstruct that history: it keeps one canonical sector and name per code, taken from the most
-recent sector file that mentions it, and only reports how many codes changed sector along the
-way. Sector is used for grouping on the report and site, never as a model feature (a sector
-is static and carries no day-to-day signal)."""
+"""Cleaning rules for the sector list: one row for each share, from the most recent file."""
 import pandas as pd
 
 from common import find_sector_files, normalise_code, rename_columns_case_insensitive
@@ -79,14 +72,7 @@ def move_sector_headings(combined):
 
 
 def drop_malformed_rows(combined):
-    """Removes two different things, both caught by the same rule (every real holding has a
-    company name, so no-name rows are never real holdings):
-    - 2 trailing fully-blank rows at the end of the 2013 file, 2 more at the end of the 2020
-      file (4 rows total, found by reading the raw files directly).
-    - 3 rows in the 2023-2024 file where a new section's label (e.g. 'Energy and Petroleum')
-      has been misplaced into the Stock_code column, Stock_name left empty, Sector still
-      showing the previous section. move_sector_headings has already used these labels.
-    7 rows removed in total (confirmed against data/clean/rule_log.csv after a run)."""
+    """Remove 7 rows with no company name: 4 blank ones, and 3 sector headings already used by move_sector_headings."""
     rows_in = len(combined)
     is_malformed = combined["stock_name"].isna() | (combined["stock_name"].str.strip() == "")
     dropped_codes = sorted(combined.loc[is_malformed, "stock_code"].dropna().unique())
@@ -96,8 +82,7 @@ def drop_malformed_rows(combined):
 
 
 def drop_index_codes(combined):
-    """Same universe decision as clean_prices.py: exclude market indices, keep only individual
-    listed equities (and preference-share lines like KPLC-P4/KPLC-P7, which are real instruments)."""
+    """Remove market indices, as clean_prices.py does. Preference shares stay."""
     rows_in = len(combined)
     is_index = combined["stock_code"].str.startswith("^")
     index_codes = sorted(combined.loc[is_index, "stock_code"].unique())
@@ -117,8 +102,7 @@ def keep_most_recent_per_code(combined):
 
 
 def count_sector_changes(combined):
-    """How many codes were filed under more than one sector across the years -- informational
-    only, the canonical table above already picked the most recent one."""
+    """Log how many shares changed sector over the years. Nothing is changed here."""
     sectors_per_code = combined.groupby("stock_code")["sector"].nunique()
     changed = int((sectors_per_code > 1).sum())
     log_rule(TABLE, "count_sector_changes", len(combined), len(combined),

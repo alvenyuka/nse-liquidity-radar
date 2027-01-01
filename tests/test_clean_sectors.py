@@ -1,5 +1,4 @@
-"""Unit tests for the sector-cleaning rules, on small hand-built frames that reproduce the
-real malformed rows found in the 2023-2024 source file."""
+"""Tests for the sector-cleaning rules, on small tables that copy the mistakes in the real file."""
 import pandas as pd
 
 from clean_sectors import (

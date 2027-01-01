@@ -1,6 +1,4 @@
-"""Rounds the numbers in a results dictionary, so two runs write byte-identical files.
-
-Copied from kenya-aid-flows/report/rounding.py (same house pattern)."""
+"""Rounds the numbers in a results dictionary, so two runs write identical files."""
 
 
 def round_numbers(value):
